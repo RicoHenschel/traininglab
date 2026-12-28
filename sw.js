@@ -1,1 +1,7 @@
-const C='training-lab-v1',FILES=['./','./index.html','./app.js','./manifest.json','./icon.png','./icon512.png'];self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES))));self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith('training-lab-')&&k!==C).map(k=>caches.delete(k))))));self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&new URL(e.request.url).origin===location.origin)e.respondWith(fetch(e.request).catch(()=>caches.match(e.request).then(r=>r|| (e.request.mode==='navigate'?caches.match('./index.html'):Response.error()))))});
+const C='training-lab-v2-49fc848',FILES=['./','./index.html','./app.js','./manifest.json','./icon.png','./icon512.png'];
+self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(url=>new Request(url,{cache:'reload'}))))));
+self.addEventListener('fetch',e=>{
+const req=e.request;
+if(req.method!=='GET'||!req.url.startsWith(self.registration.scope))return;
+e.respondWith(fetch(req).catch(async()=>{const cache=await caches.open(C);return (await cache.match(req))||(req.mode==='navigate'?await cache.match('./index.html'):null)||Response.error()}))
+});
