@@ -47,6 +47,10 @@
 .tl-ui svg{vertical-align:middle}
 @media(prefers-reduced-motion:reduce){.tl-ui *,.tl-ui *:before{transition:none!important;transform:none}.tl-ui .switch input:checked:before{transform:translateX(20px)}}
 .tl-ui [data-plan]{display:grid;gap:12px;padding:8px 0}.tl-ui [data-plan] label:not(.switch,.return,.stride label){display:grid;gap:4px}.tl-ui .stride{display:grid;grid-template-columns:1fr 1fr;border-radius:14px;background:var(--surface);padding:3px}.tl-ui .stride label,.tl-ui label.return{display:flex;align-items:center;gap:6px;min-height:44px;cursor:pointer}.tl-ui .stride label{justify-content:center;font-weight:600;border-radius:12px}.tl-ui .stride label:has(:checked){background:white}.tl-ui .stride input,.tl-ui label.return input{appearance:auto;min-height:0;width:18px;height:18px;accent-color:var(--accent);padding:0;margin:0}.tl-ui [data-preview]{margin-top:5px;font-variant-numeric:tabular-nums}.tl-ui [data-times]:not([hidden]){display:grid;gap:10px}.tl-ui [hidden]{display:none!important}
+#tlmini #minivoice{margin:12px 0}
+#tlmini .voiceKeys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+#tlmini .voiceKeys button{flex:1;padding:8px;width:auto;margin:0}
+#tlmini #minivoice p{font-size:14px}
 #tlmini{max-width:446px;margin:auto;border-radius:24px;overflow:hidden;border:1px solid var(--line)}
 #tlmini .metrics button{flex:1 0 auto;font-size:clamp(12px,3.55vw,15px);padding:4px 2px}
 #tlmini .surface{padding:0 18px 14px}
@@ -119,7 +123,7 @@ return back?up.concat(up.slice(0,-1).reverse()):up
 }
 function editor(p){
 const step=p.step??(p.seq[0]===1||p.seq[1]===3?1:2),n=p.seq.indexOf(Math.max(...p.seq))+1,down=n<p.seq.length
-return '<form data-plan><h3>Treppensatz einstellen</h3><div class="stride">'+[1,2].map(v=>'<label><input type="radio" name="stride" value="'+v+'" '+(step===v?'checked':'')+'>'+ (v===1?'Einerstufen':'Zweierstufen')+'</label>').join('')+'</div><label>Anzahl der Aufwärtsstufen<input name="count" type="number" inputmode="numeric" min="1" max="30" required value="'+n+'"></label><label class="return"><input type="checkbox" name="down" '+(down?'checked':'')+'>Zurück zum Startpunkt</label><div class="panel" aria-live="polite"><b data-result></b><div data-preview></div></div><label>Gewicht für alle Stufen (kg)<input name="load" type="number" inputmode="decimal" min="0" max="2000" step="any" required value="'+p.kg+'"></label><label class="switch">Automatischer Timer<input name="timer" type="checkbox" role="switch" '+(p.auto===false?'':'checked')+'></label><div data-times><label>Pause zwischen Stufen (s)<input name="inner" type="number" inputmode="numeric" min="0" max="3599" required value="'+p.inner+'"></label><label>Pause nach der Treppe (s)<input name="rest" type="number" inputmode="numeric" min="0" max="3599" required value="'+p.rest+'"></label></div><button class="primary">Treppe übernehmen</button><button type="button" class="cancel" data-back>Abbrechen</button></form>'
+return '<form data-plan><h3>Treppensatz einstellen</h3><div class="stride">'+[1,2].map(v=>'<label><input type="radio" name="stride" value="'+v+'" '+(step===v?'checked':'')+'>'+ (v===1?'Einerstufen':'Zweierstufen')+'</label>').join('')+'</div><label>Anzahl der Aufwärtsstufen<input name="count" type="number" inputmode="numeric" min="1" max="30" required value="'+n+'"></label><label class="return"><input type="checkbox" name="down" '+(down?'checked':'')+'>Zurück zum Startpunkt</label><div class="panel" aria-live="polite"><b data-result></b><div data-preview></div></div><label>Gewicht für alle Stufen (kg)<input name="load" type="number" inputmode="decimal" min="0" max="2000" step="any" required value="'+p.kg+'"></label><label class="switch">Automatischer Timer<input name="timer" type="checkbox" role="switch" '+(p.auto===false?'':'checked')+'></label><div data-times><label>Pause zwischen Stufen (s)<input name="inner" type="number" inputmode="numeric" min="0" max="3599" required value="'+p.inner+'"></label><label>Pause nach der Treppe (s)<input name="rest" type="number" inputmode="numeric" min="0" max="3599" required value="'+p.rest+'"></label></div><label class="switch">Sprachsteuerung für diese Treppe<input type="checkbox" role="switch" name="speech"></label><button class="primary">Treppe übernehmen</button><button type="button" class="cancel" data-back>Abbrechen</button></form>'
 }
 function wire(host,p,done,back){
 const f=host.querySelector('[data-plan]'),q=s=>f.querySelector(s),a=f.elements,values=()=>ladder(+a.stride.value,+a.count.value,a.down.checked)
@@ -135,6 +139,88 @@ f.onsubmit=e=>{e.preventDefault();e.stopPropagation();let a=f.elements;done({ste
 refresh()
 }
 let editing=false
+let mic=null,voice=false,ready=false,held=null,wasRest=false,voiceMsg='',generation=0
+function voiceUI(){
+const panel=get('voice')
+if(!panel)return
+const rest=d.end>Date.now()
+panel.innerHTML=voice?'<div class="row"><b role="status">'+(held?'Angehalten':ready?'Mikrofon aktiv':mic?'Mikrofon startet …':voiceMsg.includes('Sprachpaket erforderlich')?'Sprachpaket':'iPhone-Sprachsteuerung')+'</b>'+btn('quiet','Ausschalten','flat')+'</div><p style="margin:4px 0">'+voiceMsg+'</p><div class="voiceKeys">'+(held?btn('vweiter','Weiter','extra'):((rest?btn('vweiter','Weiter')+btn('vplus','Plus')+btn('vminus','Minus'):btn('vfertig','Fertig','secondary'))+btn('vstopp','Stopp')+btn('vwiederholen','Wiederholen')))+'</div>':btn('listen','Sprachsteuerung starten','extra')
+}
+function release(){
+if(!held)return
+if(d.start)d.start+=Date.now()-held.at
+d.end=held.left?Date.now()+held.left:0
+held=null;save()
+}
+function silence(){
+generation++;release();voice=ready=false
+let r=mic;mic=null
+try{r?.abort()}catch{}
+if(get('voice')){voiceUI();tick()}
+}
+function fallback(reason){
+let r=mic;mic=null;ready=false
+try{r?.abort()}catch{}
+voiceMsg=reason+' App-Mikrofon aus. Am iPhone unter Einstellungen → Bedienungshilfen → Sprachsteuerung aktivieren. Dann „Tippe auf Fertig“ sagen. Die Systemsteuerung bleibt bis zum manuellen Ausschalten aktiv.'
+voiceUI()
+}
+async function listen(){
+if(voice||!get('voice'))return
+voice=true;wasRest=d.end>Date.now()
+const id=++generation,R=window.SpeechRecognition||window.webkitSpeechRecognition
+voiceMsg='Nur für diese Treppe. „Fertig“ bestätigt die Stufe. „Weiter“ beendet die Pause. Plus und Minus ändern sie um 15 s.'
+try{
+if(!R||!('processLocally' in R.prototype))return fallback('Lokale Erkennung fehlt.')
+voiceMsg='Lokale Spracherkennung wird geprüft …';voiceUI();let options={langs:['de-DE'],processLocally:true}
+if(R.available){
+let state=await R.available(options)
+if(id!==generation)return
+if(state==='downloadable'&&R.install){
+voiceMsg='Deutsches Sprachpaket erforderlich. '+btn('pack','Sprachpaket laden','secondary')
+voiceUI();return
+}
+if(state!=='available')return fallback('Deutsch ist lokal nicht verfügbar.')
+}
+voiceMsg='„Fertig“ bestätigt die Stufe. „Weiter“ beendet die Pause. „Wiederholen“ nimmt in der Pause die letzte Stufe zurück.';let r=mic=new R()
+r.processLocally=true
+if(r.processLocally!==true)return fallback('Lokale Erkennung fehlt.')
+r.lang='de-DE';r.continuous=true;r.interimResults=false
+let first=0,started=0
+r.onstart=()=>{if(mic===r){ready=true;started=Date.now();first=0;voiceUI()}}
+r.onresult=e=>{
+if(mic!==r||!ready||document.hidden)return
+for(let i=Math.max(first,e.resultIndex);i<e.results.length;i++){
+if(!e.results[i].isFinal)continue
+first=i+1
+let word=e.results[i][0].transcript.toLowerCase().replace(/[.!?,]/g,'').trim()
+command(word==='stop'?'stopp':word)
+if(mic!==r)return
+}}
+r.onerror=e=>{if(mic===r&&e.error!=='no-speech')fallback(e.error==='not-allowed'?'Mikrofonzugriff verweigert.':'Erkennung unterbrochen.')}
+r.onend=()=>{if(mic!==r)return
+ready=false
+if(document.hidden||!started||Date.now()-started<1200)return fallback('Erkennung beendet.')
+started=0;voiceUI()
+try{r.start()}catch{fallback('Erkennung beendet.')}}
+voiceUI();r.start()
+}catch{if(id===generation)fallback('Lokale Erkennung nicht verfügbar.')}
+}
+function command(word){
+if(!voice||!get('voice'))return
+if(held){if(word==='weiter'){release();tick();voiceUI()}return}
+let rest=d.end>Date.now()
+if(word==='stopp'){held={at:Date.now(),left:Math.max(0,d.end-Date.now())};tick();voiceUI();return}
+if(word==='fertig'&&!rest){get('set').requestSubmit();return}
+if(word==='wiederholen'){
+if(rest&&d.sets.at(-1)?.partial){
+let row=d.sets.at(-1);row.reps.pop();if(!row.reps.length)d.sets.pop()
+d.end=0;save();draw()
+}else if(!rest){get('rep').value=pref().seq[d.sets.at(-1)?.partial?d.sets.at(-1).reps.length:0];get('rep').focus()}
+return}
+if(rest&&['plus','minus','weiter'].includes(word))find('[data-a='+(word==='weiter'?'skip':word)+']').click()
+}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&voice)silence()})
+window.addEventListener('pagehide',silence)
 function draw(){
 root.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===tab)))
 let p=pref(),own=d.sets.filter(match),part=own.at(-1)?.partial?own.at(-1):null,idx=part?.reps.length||0,locked=d.sets.at(-1)?.partial
@@ -147,7 +233,7 @@ top+='<div class="seg">'+['Normale Sätze','Treppensätze'].map((t,j)=>'<button 
 if(tab){area.innerHTML=top+stats(logs);return}
 if(d.m&&!locked&&editing){
 area.innerHTML=top+editor(p)
-wire(area,p,v=>{Object.assign(p,v);editing=false;save();draw()},()=>{editing=false;d.m=own.length?1:0;save();draw()})
+wire(area,p,v=>{let startSpeech=find("[name=speech]").checked;Object.assign(p,v);editing=false;save();draw();if(startSpeech)listen()},()=>{editing=false;d.m=own.length?1:0;save();draw()})
 return
 }
 let prev=logs[0]?.rows||[],index=own.length-(part?1:0)
@@ -160,8 +246,8 @@ let finished=d.m?part?.reps.map(r=>({kg:part.kg,r}))||[]:own.map(r=>({kg:r.kg,r:
 list+=finished.map((r,j)=>'<div class="cells done"><b>'+(j+1)+'</b><small>'+previous(d.m?index:j,d.m?j:0)+'</small><span>'+fmt(r.kg)+'</span><span>'+r.r+'</span><b>✓</b></div>').join('')
 list+='<form id="miniset" class="cells"><b>'+(finished.length+1)+'</b><small>'+previous(index,idx)+'</small><input type="number" step="any" min="0" max="2000" inputmode="decimal" aria-label="Gewicht in kg" id="minikg" required value="'+(part?.kg??p.kg)+'" '+(part?'readonly':'')+'><input type="number" min="1" max="1000" inputmode="numeric" id="minirep" aria-label="Wiederholungen" required value="'+(d.m?p.seq[idx]:p.reps)+'"><button class="check" aria-label="Abhaken">✓</button></form>'
 if(d.m)list+=p.seq.slice(idx+1).map((r,j)=>'<div class="cells"><small>'+(idx+j+2)+'</small><small>'+previous(index,idx+j+1)+'</small><small>–</small><small>'+r+'</small><small>○</small></div>').join('')
-area.innerHTML=top+'<div id="minipause" hidden><div class="dial"><div><small>'+(part?'Stufenpause':'Satzpause')+'</small><b role="timer"></b></div></div><div class="row">'+btn('minus','−15 s')+btn('skip','Überspringen','flat')+btn('plus','+15 s')+'</div></div><div id="miniwork">'+list+config+'</div>'+(!locked?btn('choose','＋ Übung hinzufügen','extra'):'')+(d.sets.length?'<div class="row"><small>Letzter Eintrag</small>'+btn('undo','Rückgängig','flat')+'</div><small>'+esc(d.names[d.sets.at(-1).x])+' · '+describe(d.sets.at(-1))+'</small>':'')
-tick()
+area.innerHTML=top+'<div id="minipause" hidden><div class="dial"><div><small>'+(part?'Stufenpause':'Satzpause')+'</small><b role="timer"></b></div></div><div class="row">'+btn('minus','−15 s')+btn('skip','Überspringen','flat')+btn('plus','+15 s')+'</div></div><div id="miniwork">'+list+config+'</div>'+(d.m?'<div id="minivoice"></div>':'')+(!locked?btn('choose','＋ Übung hinzufügen','extra'):'')+(d.sets.length?'<div class="row"><small>Letzter Eintrag</small>'+btn('undo','Rückgängig','flat')+'</div><small>'+esc(d.names[d.sets.at(-1).x])+' · '+describe(d.sets.at(-1))+'</small>':'')
+tick();voiceUI()
 }
 let metric=2
 function stats(logs){
@@ -174,13 +260,14 @@ let a=logs.slice(0,6).reverse(),vals=a.map(l=>value(l.rows)),peak=Math.max(1,...
 return picker+'<div class="trend" aria-live="polite"><small style="color:var(--ink)">'+title+'</small><b>'+fmt(last)+unit+'</b><small>'+(a.length>1?(delta>0?'+':'')+fmt(delta)+unit+' zur vorherigen Einheit':'Erste Einheit')+'</small><svg viewBox="0 0 300 145" width="100%"><path fill="#9CA3AF" opacity=".18" d="M24 115 '+vals.map((v,j)=>'L'+x(j)+' '+y(v)).join(' ')+' L'+x(a.length-1)+' 115Z"/><polyline fill="none" stroke="#111827" stroke-width="3" points="'+vals.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'+vals.map((v,j)=>'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4" fill="#111827"/><text x="'+x(j)+'" y="'+(y(v)-11)+'" fill="#111827" text-anchor="middle" font-size="11">'+fmt(v)+'</text><text x="'+x(j)+'" y="136" fill="#111827" text-anchor="middle" font-size="12">'+date(a[j].time).slice(0,5)+'</text>').join('')+'</svg></div>'+logs.map(l=>'<div class="entry"><div class="row"><b>'+date(l.time)+'</b><b>'+fmt(value(l.rows))+unit+'</b></div><small>'+l.rows.map(describe).join(' · ')+'</small></div>').join('')
 }
 function tick(){
-if(get("time"))get("time").textContent=clock(d.start?Math.floor((Date.now()-d.start)/1000):0);let box=get('pause');if(!box)return
+if(get("time"))get("time").textContent=clock(d.start?Math.floor(((held?.at??Date.now())-d.start)/1000):0);let box=get('pause');if(!box)return
 let left=Math.max(0,(d.end-Date.now())/1000)
-box.hidden=!left;get('work').hidden=!!left
+box.hidden=!left||!!held;get('work').hidden=!!left||!!held
+if(voice&&!held&&wasRest!==!!left){wasRest=!!left;voiceUI()}
 if(left){find('.dial').style.setProperty('--p',Math.min(100,left/d.span*100)+'%');find('[role=timer]').textContent=clock(Math.ceil(left))}
 }
 
-root.onchange=e=>{if(e.target===get('ex')){d.x=e.target.selectedIndex;editing=!!d.m;save();draw()}}
+root.onchange=e=>{if(e.target===get('ex')){silence();d.x=e.target.selectedIndex;editing=!!d.m;save();draw()}}
 root.onsubmit=e=>{
 e.preventDefault();let p=pref()
 if(e.target===get('new')){
@@ -199,6 +286,7 @@ let row=d.sets.at(-1)
 if(!row?.partial){row={x:d.x,m:d.m,kg:p.kg,reps:[]};d.sets.push(row)}
 if(d.m)row.plan??=[...p.seq];row.reps.push(rep);row.partial=!!d.m&&row.reps.length<p.seq.length
 if(!d.m)p.reps=rep
+if(!row.partial&&voice)silence()
 d.span=p.auto===false?0:row.partial?p.inner:p.rest;d.end=Date.now()+1000*d.span
 }
 find('.alert').textContent='';save();draw()
@@ -206,6 +294,14 @@ find('.alert').textContent='';save();draw()
 root.onclick=e=>{
 let b=e.target.closest('button[data-a]');if(!b)return
 let a=b.dataset.a
+if(a==='listen'){listen();return}
+if(a==='quiet'){silence();return}
+if(a==='pack'){
+let id=generation;b.disabled=true
+let R=window.SpeechRecognition||window.webkitSpeechRecognition
+Promise.resolve().then(()=>R.install({langs:['de-DE'],processLocally:true})).then(ok=>{if(id===generation){if(ok){silence();listen()}else fallback('Installation fehlgeschlagen.')}}).catch(()=>{if(id===generation)fallback('Installation fehlgeschlagen.')});return}
+if(a.startsWith('v')){command(a.slice(1));return}
+if(voice&&!['skip','plus','minus'].includes(a))silence()
 if(a.startsWith('metric')){metric=+a.slice(-1);draw();find('[data-a='+a+']')?.focus({preventScroll:true});return}
 if(a==='choose'){area.innerHTML='<h2>Übung wählen</h2>'+d.names.map((n,j)=>btn('pick'+j,esc(n),'extra')).join('')+btn('new','＋ Neue Übung','flat')+btn('cancel','Zurück','cancel');return}
 if(a.startsWith('pick'))d.x=+a.slice(4)
