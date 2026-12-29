@@ -51,6 +51,10 @@
 #tlmini .voiceKeys{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 #tlmini .voiceKeys button{flex:1;padding:8px;width:auto;margin:0}
 #tlmini #minivoice p{font-size:14px}
+#tlmini .normalTargets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#tlmini .normalTargets input{padding:8px 4px;text-align:center;appearance:textfield}
+#tlmini .normalTargets label{font-size:14px;white-space:nowrap}
+@media(max-width:359px){#tlmini .normalTargets label{font-size:13px}}
 #tlmini .planCard{background:var(--surface);padding:4px 16px 10px;margin:12px 0;border-radius:20px}
 #tlmini .planCard :is(input,select){background:white;width:100%}
 #tlmini .planFields{display:grid;grid-template-columns:2fr 1fr;gap:12px}
@@ -153,9 +157,21 @@ body:has(#minipad:not([hidden])){overflow:hidden}
 #tlmini .totals{gap:4px}
 #tlmini .totals small{font-size:11px}
 }
+#tlmini nav button{flex-direction:column;gap:3px;padding:6px 0;font-size:13px}
+#tlmini .typeField{display:grid;gap:6px;margin:12px 0;font-size:14px}
+#tlmini .typeField select{font-size:clamp(13px,3.8vw,16px);min-width:0}
+#tlmini .template{margin-top:16px;overflow-wrap:anywhere}
+#tlmini .template h3{margin-top:0}
+#tlmini .template p{font-size:14px}
+#tlmini .template [data-a^=deletePlan]{color:#b42318}
+#tlmini .normalTargets:has(label:nth-child(2):last-child){grid-template-columns:1fr 1fr}
+#tlmini .kind1 .cells{grid-template-columns:.7fr 1.3fr 1fr 48px}
+#tlmini .kind1 .cells>:nth-child(3),#tlmini form label[hidden]{display:none!important}
+#tlmini .planCard .typeField select{padding-inline:6px}
+@media(max-width:370px){#tlmini .planCard .typeField select{font-size:12px}}
 </style>
 <header class="row"><span><svg width="32" height="23" viewBox="0 0 44 32"><path fill="#059669" d="M6 3H30L26 10H19L11 29H3L11 10H2ZM32 3H40L32 22H44L40 29H21Z"/></svg> TRAINING LAB</span><small class="badge" id="tlmode">Lokal</small></header>
-<nav><button data-a="train"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 9V15M5 6V18M5 12H19M19 6V18M22 9V15"/></svg>Training</button><button data-a="stats"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18L9 11L13 14L22 5M15 5H22V12"/></svg>Fortschritt</button></nav>
+<nav><button data-a="train"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 9V15M5 6V18M5 12H19M19 6V18M22 9V15"/></svg>Training</button><button data-a="library"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h5M9 2h6"/></svg>Workouts</button><button data-a="stats"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18L9 11L13 14L22 5M15 5H22V12"/></svg>Fortschritt</button></nav>
 <div class="surface"></div><small class="alert" role="status"></small>
 
 <script>
@@ -171,18 +187,54 @@ const btn=(a,t,c='')=>'<button type="button" class="'+c+'" data-a="'+a+'">'+t+'<
 const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:2}),clock=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0'),date=t=>new Date(t).toLocaleDateString('de-DE',{day:'2-digit',month:'2-digit',year:'2-digit'})
 const field=(name,id,v,min=0,max=3599,step=1)=>'<label>'+name+'<input type="number" inputmode="'+(step===1?'numeric':'decimal')+'" required min="'+min+'" max="'+max+'" step="'+step+'" id="mini'+id+'" value="'+v+'"></label>'
 const get=id=>find('#mini'+id)
-function pref(){return d.prefs[d.x+'-'+d.m]??={kg:0,reps:8,seq:[2,4,6],rest:120,inner:15}}
-const match=r=>r.x===d.x&&r.m===d.m
-const describe=r=>fmt(r.kg)+' kg × '+r.reps.join('–')+(r.partial?' (offen)':'')
+const kinds=['Hanteltraining','Körpergewicht','Körpergewicht mit Zusatzgewicht']
+d.kind??=0
+d.types??={}
+d.planning=false
+const keyFor=r=>r.x+'-'+r.m+(r.kind?'-'+r.kind:'')
+const kindField=(r,i,locked=false)=>'<label class="typeField">Trainingsart<select '+(i==null?'id="minikind"':'data-idx="'+i+'" data-field="kind"')+(locked?' disabled':'')+'>'+kinds.map((name,j)=>'<option value="'+j+'" '+((r.kind||0)===j?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
+const weightText=(r)=>r.kind===1?'Körpergewicht':(r.kind===2?'+':'')+fmt(r.kg)+' kg'
+function library(){
+area.innerHTML='<h2>Workouts</h2>'+btn('choose','＋ Neues Workout','primary')+
+(d.draft&&d.draft.id==null?btn('resumeDraft','Entwurf fortsetzen','extra'):'')+
+(d.run||d.sets.length?'<p>Beende zuerst dein laufendes Training, um ein Workout zu starten.</p>':'')+
+(d.workouts.length?d.workouts.map((w,i)=>'<section class="panel template"><h3>'+esc(w.title)+'</h3>'+w.items.map(r=>'<p><b>'+esc(d.names[r.x])+'</b><br>'+kinds[r.kind||0]+' · '+info(r)+'</p>').join('')+
+(!d.run&&!d.sets.length?btn('startSaved'+i,'Training starten','primary'):'')+'<div class="row">'+btn('loadPlan'+i,'Bearbeiten','flat')+btn('deletePlan'+i,'Löschen','flat')+'</div></section>').join(''):'<p>Hier findest du deine gespeicherten Workouts.</p>')
+}
+function launchWorkout(w){
+if(d.run||d.sets.length)return
+d.run={...copyPlan(w),pos:0,offset:0,waiting:false}
+d.planning=false;tab=0;beginExercise()
+}
+function libraryAction(a){
+if(a==='library'){tab=2;d.planning=false;editing=false}
+else if(a==='resumeDraft'){d.planning=true}
+else if(a.startsWith('startSaved')){launchWorkout(d.workouts[+a.slice(10)]);return true}
+else if(a.startsWith('deletePlan')){
+let i=+a.slice(10)
+area.innerHTML='<h2>Workout löschen?</h2><p>Die Vorlage „'+esc(d.workouts[i].title)+'“ wird gelöscht. Abgeschlossene Trainings und Fortschritte bleiben erhalten.</p>'+btn('confirmDelete'+i,'Vorlage löschen','primary')+btn('library','Abbrechen','flat')
+return true
+}else if(a.startsWith('confirmDelete')){
+let i=+a.slice(13)
+d.workouts.splice(i,1)
+d.workouts.forEach((w,j)=>w.id=j)
+if(d.draft?.id===i)delete d.draft
+else if(d.draft?.id>i)d.draft.id--
+}else return false
+save();draw();return true
+}
+function pref(){return d.prefs[keyFor(d)]??={kg:0,reps:8,seq:[2,4,6],rest:120,inner:15}}
+const match=r=>keyFor(r)===keyFor(d)
+const describe=r=>weightText(r)+' × '+r.reps.join('–')+(r.partial?' (offen)':'')
 const sum=arr=>arr.reduce((v,r)=>v+r.kg*r.reps.reduce((a,b)=>a+b,0),0)
 function ladder(step,n,back){
 if(!Number.isInteger(n)||n<1||n>30)return []
 const up=Array.from({length:n},(_,i)=>2+i*step)
 return back?up.concat(up.slice(0,-1).reverse()):up
 }
-function editor(p){
+function editor(p,kind=d.kind){
 const step=p.step??(p.seq[0]===1||p.seq[1]===3?1:2),n=p.seq.indexOf(Math.max(...p.seq))+1,down=n<p.seq.length
-return '<form data-plan><h3>Treppensatz einstellen</h3><div class="stride">'+[1,2].map(v=>'<label><input type="radio" name="stride" value="'+v+'" '+(step===v?'checked':'')+'>'+ (v===1?'Einerstufen':'Zweierstufen')+'</label>').join('')+'</div><label>Anzahl der Aufwärtsstufen<input name="count" type="number" inputmode="numeric" min="1" max="30" required value="'+n+'"></label><label class="return"><input type="checkbox" name="down" '+(down?'checked':'')+'>Zurück zum Startpunkt</label><div class="panel" aria-live="polite"><b data-result></b><div data-preview></div></div><label>Gewicht für alle Stufen (kg)<input name="load" type="number" inputmode="decimal" min="0" max="2000" step="any" required value="'+p.kg+'"></label><label class="switch">Automatischer Timer<input name="timer" type="checkbox" role="switch" '+(p.auto===false?'':'checked')+'></label><div data-times><label>Pause zwischen Stufen (s)<input name="inner" type="number" inputmode="numeric" min="0" max="3599" required value="'+p.inner+'"></label><label>Pause nach der Treppe (s)<input name="rest" type="number" inputmode="numeric" min="0" max="3599" required value="'+p.rest+'"></label></div><label class="switch">Großflächige Touch-Bedienung<input type="checkbox" role="switch" name="touch" '+(p.touch?'checked':'')+'></label><label class="switch">Sprachsteuerung für diese Treppe<input type="checkbox" role="switch" name="speech"></label><button class="primary">Treppe übernehmen</button><button type="button" class="cancel" data-back>Abbrechen</button></form>'
+return '<form data-plan><h3>Treppensatz einstellen</h3><div class="stride">'+[1,2].map(v=>'<label><input type="radio" name="stride" value="'+v+'" '+(step===v?'checked':'')+'>'+ (v===1?'Einerstufen':'Zweierstufen')+'</label>').join('')+'</div><label>Anzahl der Aufwärtsstufen<input name="count" type="number" inputmode="numeric" min="1" max="30" required value="'+n+'"></label><label class="return"><input type="checkbox" name="down" '+(down?'checked':'')+'>Zurück zum Startpunkt</label><div class="panel" aria-live="polite"><b data-result></b><div data-preview></div></div><label '+(kind===1?'hidden':'')+'>'+(kind===2?'Zusatzgewicht':'Gewicht')+' für alle Stufen (kg)<input name="load" type="number" inputmode="decimal" min="0" max="2000" step="any" required value="'+p.kg+'"></label><label class="switch">Automatischer Timer<input name="timer" type="checkbox" role="switch" '+(p.auto===false?'':'checked')+'></label><div data-times><label>Pause zwischen Stufen (s)<input name="inner" type="number" inputmode="numeric" min="0" max="3599" required value="'+p.inner+'"></label><label>Pause nach der Treppe (s)<input name="rest" type="number" inputmode="numeric" min="0" max="3599" required value="'+p.rest+'"></label></div><label class="switch">Großflächige Touch-Bedienung<input type="checkbox" role="switch" name="touch" '+(p.touch?'checked':'')+'></label><label class="switch">Sprachsteuerung für diese Treppe<input type="checkbox" role="switch" name="speech"></label><button class="primary">Treppe übernehmen</button><button type="button" class="cancel" data-back>Abbrechen</button></form>'
 }
 function wire(host,p,done,back){
 const f=host.querySelector('[data-plan]'),q=s=>f.querySelector(s),a=f.elements,values=()=>ladder(+a.stride.value,+a.count.value,a.down.checked)
@@ -283,24 +335,37 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&voice)sile
 window.addEventListener('pagehide',silence)
 d.workouts??=[]
 const copyPlan=o=>JSON.parse(JSON.stringify(o))
-const item=x=>({x,m:0,count:3})
-const defaults=r=>d.prefs[r.x+'-'+r.m]||{kg:0,reps:8,seq:[2,4,6],rest:120,inner:15}
-const info=r=>r.count+' × '+(r.m?'Treppe · '+(r.settings||defaults(r)).seq.join(' → '):'normaler Satz')
+const item=x=>({x,m:0,count:3,kind:d.types[x]||0})
+const defaults=r=>d.prefs[keyFor(r)]||{kg:0,reps:8,seq:[2,4,6],rest:120,inner:15}
+function normalPlan(r){
+const p=defaults({...r,m:0})
+return r.normal??={kg:p.kg,reps:p.reps,rest:p.auto===false?0:p.rest}
+}
+function normalFields(r,i){
+const values=normalPlan(r)
+return '<div class="normalTargets">'+[['kg',r.kind===2?'+ kg':'kg',r.kind===2?'Zusatzgewicht in kg':'Gewicht in kg',0,2000],['reps','Wdh.','Wiederholungen',1,1000],['rest','Pause (s)','Satzpause in Sekunden',0,3599]].filter(([k])=>k!=='kg'||r.kind!==1).map(([k,label,name,min,max])=>
+'<label>'+label+'<input type="number" aria-label="'+name+' · Übung '+(i+1)+'" data-idx="'+i+'" data-field="'+k+'" min="'+min+'" max="'+max+'" required '+(k==='kg'?'step="any" inputmode="decimal"':'step="1" inputmode="numeric"')+' value="'+esc(values[k])+'"></label>').join('')+'</div>'
+}
+const info=r=>r.count+' × '+(r.m?'Treppe · '+(r.settings||defaults(r)).seq.join(' → '):r.normal?r.normal.reps+' Wdh.'+(r.kind===1?'':' · '+weightText({...r,kg:r.normal.kg})):'normaler Satz')
 function planPage(){
 const w=d.draft
 area.innerHTML='<div class="row"><h2>Workout planen</h2>'+btn('closePlan','Zurück','flat')+'</div><form id="miniworkout"><label>Workoutname<input maxlength="60" name="title" placeholder="z. B. Oberkörper" value="'+esc(w.title)+'"></label>'+
-w.items.map((r,i)=>'<section class="planCard"><div class="row"><b>Übung '+(i+1)+'</b><div>'+(i?btn('up'+i,'↑','flat" aria-label="Nach oben'):'')+(i<w.items.length-1?btn('down'+i,'↓','flat" aria-label="Nach unten'):'')+btn('remove'+i,'×','flat" aria-label="Entfernen')+'</div></div><select aria-label="Übung '+(i+1)+'" data-idx="'+i+'" data-field="x">'+d.names.map((n,j)=>'<option value="'+j+'" '+(r.x===j?'selected':'')+'>'+esc(n)+'</option>').join('')+'<option value="-1">＋ Neue Übung …</option></select><div class="planFields"><label>Satzart<select data-idx="'+i+'" data-field="m"><option value="0">Normal</option><option value="1" '+(r.m?'selected':'')+'>Treppe</option></select></label><label>Sätze<input type="number" inputmode="numeric" min="1" max="99" required data-idx="'+i+'" data-field="count" value="'+r.count+'"></label></div>'+(r.m?btn('ladder'+i,'Treppe · '+(r.settings||defaults(r)).seq.join(' → '),'flat'):'')+'</section>').join('')+
-btn('append','＋ Übung hinzufügen','extra')+'<button class="primary" name="launch" '+(!w.items.length?'disabled':'')+'>Speichern &amp; Training starten</button><button class="extra" name="store" '+(!w.items.length?'disabled':'')+'>Workout speichern</button><div role="status" id="minisaved"></div></form>'+btn('fresh','Neues Workout','flat')
+w.items.map((r,i)=>'<section class="planCard"><div class="row"><b>Übung '+(i+1)+'</b><div>'+(i?btn('up'+i,'↑','flat" aria-label="Nach oben'):'')+(i<w.items.length-1?btn('down'+i,'↓','flat" aria-label="Nach unten'):'')+btn('remove'+i,'×','flat" aria-label="Entfernen')+'</div></div><select aria-label="Übung '+(i+1)+'" data-idx="'+i+'" data-field="x">'+d.names.map((n,j)=>'<option value="'+j+'" '+(r.x===j?'selected':'')+'>'+esc(n)+'</option>').join('')+'<option value="-1">＋ Neue Übung …</option></select>'+kindField(r,i)+'<div class="planFields"><label>Satzart<select data-idx="'+i+'" data-field="m"><option value="0">Normal</option><option value="1" '+(r.m?'selected':'')+'>Treppe</option></select></label><label>Sätze<input type="number" inputmode="numeric" min="1" max="99" required data-idx="'+i+'" data-field="count" value="'+r.count+'"></label></div>'+(r.m?btn('ladder'+i,'Treppe · '+(r.settings||defaults(r)).seq.join(' → '),'flat'):normalFields(r,i))+'</section>').join('')+
+btn('append','＋ Übung hinzufügen','extra')+'<button class="primary" name="launch" '+(d.run||d.sets.length||!w.items.length?'disabled':'')+'>Speichern &amp; Training starten</button><button class="extra" name="store" '+(!w.items.length?'disabled':'')+'>Workout speichern</button><div role="status" id="minisaved"></div></form>'
 let f=get('workout')
 f.oninput=e=>{
 let el=e.target
 if(el.name==='title')w.title=el.value
+else if(['kg','reps','rest'].includes(el.dataset.field)){
+let v=normalPlan(w.items[+el.dataset.idx])
+v[el.dataset.field]=el.value===''?'':+el.value
+}
 else if(el.dataset.field==='count')w.items[+el.dataset.idx].count=el.value===''?'':+el.value
 get('saved').textContent='';save()
 }
 f.onchange=e=>{
 let el=e.target,k=el.dataset.field
-if(!['x','m'].includes(k))return
+if(!['x','m','kind'].includes(k))return
 let r=w.items[+el.dataset.idx],n=+el.value
 if(k==='x'&&n===-1){
 let name=window.prompt('Name der neuen Übung')?.trim().slice(0,60)
@@ -308,7 +373,7 @@ if(!name){el.value=r.x;return}
 n=d.names.findIndex(v=>v.toLowerCase()===name.toLowerCase())
 if(n<0)n=d.names.push(name)-1
 }
-if(k==='x')delete r.settings
+if(k==='x'||k==='kind'){delete r.settings;delete r.normal;if(k==='x')r.kind=d.types[n]||0}
 r[k]=n;save();planPage()
 }
 f.onsubmit=e=>{
@@ -319,17 +384,20 @@ w.title=w.title.trim()||'Workout '+(w.id==null?d.workouts.length+1:w.id+1)
 for(let r of w.items)if(r.m&&!r.settings)r.settings=copyPlan(defaults(r))
 w.id??=d.workouts.length
 d.workouts[w.id]=copyPlan(w)
-if(launch){
-d.run={...copyPlan(w),pos:0,offset:d.sets.length,waiting:false}
-delete d.draft;d.planning=false
-beginExercise()
-}else{save();get('saved').textContent='„'+w.title+'“ gespeichert';f.elements.title.value=w.title}
+for(let r of w.items)d.types[r.x]=r.kind||0
+delete d.draft;d.planning=false;save()
+if(launch)launchWorkout(w)
+else draw()
 }
 }
 function beginExercise(){
 let run=d.run,r=run.items[run.pos]
-d.x=r.x;d.m=r.m;d.end=0;d.start??=Date.now();run.offset=d.sets.length;run.waiting=false
+d.x=r.x;d.m=r.m;d.kind=r.kind||0;d.end=0;d.start??=Date.now();run.offset=d.sets.length;run.waiting=false
 editing=false
+if(!r.m){
+const n=normalPlan(r)
+Object.assign(pref(),n,{auto:n.rest>0})
+}
 if(r.m&&r.settings)Object.assign(pref(),copyPlan(r.settings))
 touchOn=!!(r.m&&pref().touch)
 save();draw()
@@ -344,11 +412,14 @@ tick();return null
 return top+'<div class="panel"><span class="badge">Übung '+(run.pos+1)+' von '+run.items.length+'</span><h3>'+esc(d.names[r.x])+'</h3>'+(r.m?'Treppe ':'Satz ')+(1+d.sets.slice(run.offset).filter(v=>!v.partial).length)+' von '+r.count+'</div>'
 }
 function planAction(a){
-if(a==='choose'||a==='library'){editing=false;
-d.draft??={title:'',items:[item(d.x)]};d.planning=true
+if(libraryAction(a))return true
+if(a==='choose'){
+if(d.draft&&d.draft.id==null&&(d.draft.title||d.draft.items.length>1)&&!window.confirm('Ungespeicherten Entwurf durch ein neues Workout ersetzen?'))return true
+editing=false;tab=2;
+d.draft={title:'',items:[item(0)]};d.planning=true
 }else if(a==='closePlan'){d.planning=false;editing=false}
 else if(a==='fresh')d.draft={title:'',items:[item(d.x)]}
-else if(a.startsWith('loadPlan')){d.draft=copyPlan(d.workouts[+a.slice(8)]);d.planning=true}
+else if(a.startsWith('loadPlan')){if(d.draft&&d.draft.id==null&&(d.draft.title||d.draft.items.length>1)&&!window.confirm('Ungespeicherten Entwurf durch die gewählte Vorlage ersetzen?'))return true;d.draft=copyPlan(d.workouts[+a.slice(8)]);d.planning=true}
 else if(a==='append'){
 let available=d.names.findIndex((_,j)=>!d.draft.items.some(r=>r.x===j))
 d.draft.items.push(item(Math.max(0,available)))
@@ -357,7 +428,7 @@ else if(/^(remove|up|down|ladder)\d+$/.test(a)){
 let i=+a.match(/\d+/)[0],rows=d.draft.items
 if(a.startsWith('ladder')){
 let r=rows[i],v=r.settings||defaults(r)
-area.innerHTML='<h2>'+esc(d.names[r.x])+'</h2>'+editor(v).replace(/<label class="switch">Sprachsteuerung.*?<\/label>/,'')
+area.innerHTML='<h2>'+esc(d.names[r.x])+'</h2>'+editor(v,r.kind||0).replace(/<label class="switch">Sprachsteuerung.*?<\/label>/,'')
 wire(area,v,settings=>{r.settings=settings;save();planPage()},planPage);return true
 }
 if(a.startsWith('remove'))rows.splice(i,1)
@@ -370,24 +441,22 @@ save();draw();return true
 }
 
 function draw(){
-root.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String(j===tab)))
-if(!tab&&d.planning&&d.draft){planPage();return}
+root.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String([0,2,1][j]===tab)))
+if(tab===2){if(d.planning&&d.draft)planPage();else library();return}
 let run=!tab&&d.run
-if(run){let r=run.items[run.pos];d.x=r.x;d.m=r.m}
+if(run){let r=run.items[run.pos];d.x=r.x;d.m=r.m;d.kind=r.kind||0}
 let p=pref(),own=(run?d.sets.slice(run.offset):d.sets).filter(match),part=own.at(-1)?.partial?own.at(-1):null,idx=part?.reps.length||0,locked=d.sets.at(-1)?.partial
 let logs=d.logs.map(l=>({time:l.time,rows:l.rows.filter(match)})).filter(l=>l.rows.length)
 
 let complete=d.sets.filter(r=>!r.partial),top='<div class="row"><h2>'+(tab?'Fortschritt':run?esc(run.title):'Mein Training')+'</h2>'+(run&&!locked?btn('endPlan','Beenden','flat'):!tab&&complete.length&&!locked?btn('finish','Beenden','primaryEnd'):'')+'</div>'
-if(!tab)top+='<div class="totals"><div><small>Dauer</small><b id="minitime">0:00</b></div><div><small>Sätze</small><b>'+complete.length+'</b></div><div><small>Volumen · kg</small><b>'+fmt(sum(d.sets))+'</b></div></div>'
-if(run){top=runView(top,run);if(top===null)return}
+if(!tab)top+='<div class="totals"><div><small>Dauer</small><b id="minitime">0:00</b></div><div><small>Sätze</small><b>'+complete.length+'</b></div><div><small>'+(d.kind===1?'Wdh. gesamt':'Volumen · kg')+'</small><b>'+fmt(d.kind===1?d.sets.reduce((n,r)=>n+r.reps.reduce((a,b)=>a+b,0),0):sum(d.sets))+'</b></div></div>'
+if(run){top=runView(top,run);if(top===null)return;top+='<p>'+kinds[d.kind]+'</p>'}
 else{
 if(!tab&&!locked){
-top+=btn('choose',d.draft?'Workout weiterplanen':'＋ Übung hinzufügen · Workout planen','extra')
-if(d.workouts.length)top+='<details><summary>Meine Workouts ('+d.workouts.length+')</summary>'+d.workouts.map((w,i)=>btn('loadPlan'+i,esc(w.title)+' · '+w.items.length+' Üb.','extra')).join('')+'</details>'
 top+='<h3>Freies Training</h3>'
 }
 top+='<div class="exercise"><svg width="42" height="42" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#F3F4F6"/><g transform="rotate(-35 22 22)" stroke="#059669" stroke-linecap="round" stroke-width="3"><path d="M6 22H38M12 14V30M32 14V30M8 18V26M36 18V26"/></g></svg><select aria-label="Übung wechseln" id="miniex" '+(locked?'disabled':'')+'>'+d.names.map((n,j)=>'<option '+(j===d.x?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+(!tab&&!locked?btn('new','＋ Neu','flat'):'')+'</div>'
-top+='<div class="seg">'+['Normale Sätze','Treppensätze'].map((t,j)=>'<button data-a="mode'+j+'" aria-pressed="'+(j===d.m)+'" '+(locked?'disabled':'')+'>'+t+'</button>').join('')+'</div>'
+top+=kindField(d,null,locked)+'<div class="seg">'+['Normale Sätze','Treppensätze'].map((t,j)=>'<button data-a="mode'+j+'" aria-pressed="'+(j===d.m)+'" '+(locked?'disabled':'')+'>'+t+'</button>').join('')+'</div>'
 }
 if(tab){area.innerHTML=top+stats(logs);return}
 if(d.m&&!locked&&editing){
@@ -398,26 +467,27 @@ return
 let prev=logs[0]?.rows||[],index=own.length-(part?1:0)
 let config='<details><summary><svg width="19" height="19" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.8"><circle cx="12" cy="14" r="8"/><path d="M9 2H15M12 6V2M12 9V14L15 16M18 8L21 5"/></svg>　'+(d.m?'Stufen '+clock(p.inner)+'　·　':'')+(p.auto===false?'Timer aus':'Satzpause '+clock(p.rest))+'</summary>'+""+'<form id="miniprefs">'+(d.m?'<label>Stufen in Wiederholungen<input id="miniseq" value="'+p.seq.join('-')+'" '+(part?'disabled':'')+'></label>'+field('Pause zwischen Stufen (s)','inner',p.inner):'')+'<label class="switch">Automatischer Timer<input type="checkbox" role="switch" id="miniauto" '+(p.auto===false?'':'checked')+'></label>'+field('Pause nach dem Satz (s)','rest',p.rest)+'<button class="primary">Übernehmen</button></form></details>'
 if(d.m)config=part?'':btn('edit','Treppe einstellen','extra')
-const previous=(j,k)=>prev[j]?fmt(prev[j].kg)+' × '+(prev[j].reps[k]??'–'):'–'
-let list='<div class="cells"><small>'+(d.m?'Stufe':'Satz')+'</small><small>Zuletzt</small><small>kg</small><small>Wdh.</small><small>Fertig</small></div>'
+const previous=(j,k)=>prev[j]?(d.kind===1?'':fmt(prev[j].kg)+' × ')+(prev[j].reps[k]??'–'):'–'
+let list='<div class="cells"><small>'+(d.m?'Stufe':'Satz')+'</small><small>Zuletzt</small><small>'+(d.kind===2?'+ kg':'kg')+'</small><small>Wdh.</small><small>Fertig</small></div>'
 if(d.m)list='<b>Treppe '+(index+1)+'</b>　<small style="display:inline">'+p.seq.join(' → ')+' Wdh.</small>'+list
 let finished=d.m?part?.reps.map(r=>({kg:part.kg,r}))||[]:own.map(r=>({kg:r.kg,r:r.reps[0]}))
 list+=finished.map((r,j)=>'<div class="cells done"><b>'+(j+1)+'</b><small>'+previous(d.m?index:j,d.m?j:0)+'</small><span>'+fmt(r.kg)+'</span><span>'+r.r+'</span><b>✓</b></div>').join('')
-list+='<form id="miniset" class="cells"><b>'+(finished.length+1)+'</b><small>'+previous(index,idx)+'</small><input type="number" step="any" min="0" max="2000" inputmode="decimal" aria-label="Gewicht in kg" id="minikg" required value="'+(part?.kg??p.kg)+'" '+(part?'readonly':'')+'><input type="number" min="1" max="1000" inputmode="numeric" id="minirep" aria-label="Wiederholungen" required value="'+(d.m?p.seq[idx]:p.reps)+'"><button class="check" aria-label="Abhaken">✓</button></form>'
+list+='<form id="miniset" class="cells"><b>'+(finished.length+1)+'</b><small>'+previous(index,idx)+'</small><input type="number" step="any" min="0" max="2000" inputmode="decimal" aria-label="'+(d.kind===2?'Zusatzgewicht':'Gewicht')+' in kg" id="minikg" required value="'+(part?.kg??p.kg)+'" '+(part?'readonly':'')+'><input type="number" min="1" max="1000" inputmode="numeric" id="minirep" aria-label="Wiederholungen" required value="'+(d.m?p.seq[idx]:p.reps)+'"><button class="check" aria-label="Abhaken">✓</button></form>'
 if(d.m)list+=p.seq.slice(idx+1).map((r,j)=>'<div class="cells"><small>'+(idx+j+2)+'</small><small>'+previous(index,idx+j+1)+'</small><small>–</small><small>'+r+'</small><small>○</small></div>').join('')
 if(d.m)config=btn('touch','Touch-Modus starten','extra')+config
-area.innerHTML=top+'<div id="minipause" hidden><div class="dial"><div><small>'+(part?'Stufenpause':'Satzpause')+'</small><b role="timer"></b></div></div><div class="row">'+btn('minus','−15 s')+btn('skip','Überspringen','flat')+btn('plus','+15 s')+'</div></div><div id="miniwork">'+list+config+'</div>'+(d.m?'<div id="minivoice"></div>':'')+((run?d.sets.length>run.offset:d.sets.length)?'<div class="row"><small>Letzter Eintrag</small>'+btn('undo','Rückgängig','flat')+'</div><small>'+esc(d.names[d.sets.at(-1).x])+' · '+describe(d.sets.at(-1))+'</small>':'')
+area.innerHTML=top+'<div id="minipause" hidden><div class="dial"><div><small>'+(part?'Stufenpause':'Satzpause')+'</small><b role="timer"></b></div></div><div class="row">'+btn('minus','−15 s')+btn('skip','Überspringen','flat')+btn('plus','+15 s')+'</div></div><div id="miniwork" class="kind'+d.kind+'">'+list+config+'</div>'+(d.m?'<div id="minivoice"></div>':'')+((run?d.sets.length>run.offset:d.sets.length)?'<div class="row"><small>Letzter Eintrag</small>'+btn('undo','Rückgängig','flat')+'</div><small>'+esc(d.names[d.sets.at(-1).x])+' · '+describe(d.sets.at(-1))+'</small>':'')
 if(d.m){
 area.insertAdjacentHTML('beforeend','<div id="minipad" hidden><button type="button" data-a="hit"><span class="move">'+esc(d.names[d.x])+'</span><span class="badge">Stufe '+(idx+1)+' von '+p.seq.length+'</span><strong id="mininum"></strong><span id="miniload"></span><span class="hint">Zum Abhaken irgendwo tippen</span></button>'+btn('leaveTouch','Touch-Modus beenden','leave')+'</div>')
 }
 tick();voiceUI()
 }
-let metric=2
+let chosenMetric=2
 function stats(logs){
+const metric=d.kind===1?1:chosenMetric
 const unit=metric===1?' Wdh.':' kg'
 const value=rows=>metric===0?Math.max(...rows.map(r=>r.kg)):metric===1?rows.reduce((n,r)=>n+r.reps.reduce((a,b)=>a+b,0),0):sum(rows)
-const title=['Höchstes Gewicht pro Einheit','Alle Wiederholungen pro Einheit','Trainingsvolumen pro Einheit'][metric]
-const picker='<div class="seg metrics" role="group" aria-label="Leistungskurve">'+['Gewicht','Wiederholungen','Volumen'].map((name,i)=>'<button data-a="metric'+i+'" aria-pressed="'+(metric===i)+'">'+name+'</button>').join('')+'</div>'
+const title=[d.kind===2?'Höchstes Zusatzgewicht':'Höchstes Gewicht pro Einheit','Alle Wiederholungen pro Einheit',d.kind===2?'Volumen aus Zusatzgewicht':'Trainingsvolumen pro Einheit'][metric]
+const picker=d.kind===1?'':'<div class="seg metrics" role="group" aria-label="Leistungskurve">'+[d.kind===2?'+ kg':'Gewicht','Wiederholungen','Volumen'].map((name,i)=>'<button data-a="metric'+i+'" aria-pressed="'+(metric===i)+'">'+name+'</button>').join('')+'</div>'
 if(!logs.length)return picker+'<p>Für diese Übung und Satzart gibt es noch keine abgeschlossene Einheit. Hake im Training einen vollständigen Satz ab und tippe auf „Beenden“. Dann erscheint hier dein Verlauf.</p>'
 let a=logs.slice(0,6).reverse(),vals=a.map(l=>value(l.rows)),peak=Math.max(1,...vals),last=vals.at(-1),delta=last-vals.at(-2),x=j=>24+252*j/Math.max(1,a.length-1),y=v=>111-78*v/peak
 return picker+'<div class="trend" aria-live="polite"><small style="color:var(--ink)">'+title+'</small><b>'+fmt(last)+unit+'</b><small>'+(a.length>1?(delta>0?'+':'')+fmt(delta)+unit+' zur vorherigen Einheit':'Erste Einheit')+'</small><svg viewBox="0 0 300 145" width="100%"><path fill="#9CA3AF" opacity=".18" d="M24 115 '+vals.map((v,j)=>'L'+x(j)+' '+y(v)).join(' ')+' L'+x(a.length-1)+' 115Z"/><polyline fill="none" stroke="#111827" stroke-width="3" points="'+vals.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'+vals.map((v,j)=>'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4" fill="#111827"/><text x="'+x(j)+'" y="'+(y(v)-11)+'" fill="#111827" text-anchor="middle" font-size="11">'+fmt(v)+'</text><text x="'+x(j)+'" y="136" fill="#111827" text-anchor="middle" font-size="12">'+date(a[j].time).slice(0,5)+'</text>').join('')+'</svg></div>'+logs.map(l=>'<div class="entry"><div class="row"><b>'+date(l.time)+'</b><b>'+fmt(value(l.rows))+unit+'</b></div><small>'+l.rows.map(describe).join(' · ')+'</small></div>').join('')
@@ -432,7 +502,7 @@ const show=touchOn&&!left&&!held&&!tab&&!d.run?.waiting
 if(show&&pad.hidden){
 if(!get('set').checkValidity()){touchOn=false;return}
 get('num').textContent=get('rep').value
-get('load').textContent='Wiederholungen · '+fmt(+get('kg').value)+' kg'
+get('load').textContent='Wiederholungen · '+weightText({kind:d.kind,kg:+get('kg').value})
 armedAt=Date.now()+350
 }
 pad.hidden=!show
@@ -441,13 +511,13 @@ if(voice&&!held&&wasRest!==!!left){wasRest=!!left;voiceUI()}
 if(left){find('.dial').style.setProperty('--p',Math.min(100,left/d.span*100)+'%');find('[role=timer]').textContent=clock(Math.ceil(left))}
 }
 
-root.onchange=e=>{if(e.target===get('ex')){touchOn=false;silence();d.x=e.target.selectedIndex;editing=!!d.m;save();draw()}}
+root.onchange=e=>{if(e.target===get('kind')){touchOn=false;silence();d.kind=+e.target.value;if(!tab)d.types[d.x]=d.kind;editing=!!d.m;save();draw();return}if(e.target===get('ex')){touchOn=false;silence();d.x=e.target.selectedIndex;d.kind=d.types[d.x]||0;editing=!!d.m;save();draw()}}
 root.onsubmit=e=>{
 e.preventDefault();let p=pref()
 if(e.target===get('new')){
 let name=get('name').value.trim();if(!name)return
 let j=d.names.findIndex(n=>n.toLowerCase()===name.toLowerCase())
-editing=!!d.m;d.x=j<0?d.names.push(name)-1:j
+editing=!!d.m;d.x=j<0?d.names.push(name)-1:j;d.kind=d.types[d.x]||0
 }else if(e.target===get('prefs')){
 if(d.m){
 let seq=get('seq').value.split('-').map(Number)
@@ -458,7 +528,7 @@ p.auto=get("auto").checked;p.rest=+get('rest').value;if(get('kg').validity.valid
 if(d.run?.waiting||d.end>Date.now())return
 d.start??=Date.now();let rep=+get('rep').value;p.kg=+get('kg').value
 let row=d.sets.at(-1)
-if(!row?.partial){row={x:d.x,m:d.m,kg:p.kg,reps:[]};d.sets.push(row)}
+if(!row?.partial){row={x:d.x,m:d.m,kind:d.kind,kg:d.kind===1?0:p.kg,reps:[]};d.sets.push(row)}
 if(d.m)row.plan??=[...p.seq];row.reps.push(rep);row.partial=!!d.m&&row.reps.length<p.seq.length
 if(!d.m)p.reps=rep
 if(touchOn&&d.m){
@@ -489,24 +559,24 @@ let R=window.SpeechRecognition||window.webkitSpeechRecognition
 Promise.resolve().then(()=>R.install({langs:['de-DE'],processLocally:true})).then(ok=>{if(id===generation){if(ok){silence();listen()}else fallback('Installation fehlgeschlagen.')}}).catch(()=>{if(id===generation)fallback('Installation fehlgeschlagen.')});return}
 if(a.startsWith('v')){command(a.slice(1));return}
 if(voice&&!['skip','plus','minus'].includes(a))silence()
-if(a.startsWith('metric')){metric=+a.slice(-1);draw();find('[data-a='+a+']')?.focus({preventScroll:true});return}
+if(a.startsWith('metric')){chosenMetric=+a.slice(-1);draw();find('[data-a='+a+']')?.focus({preventScroll:true});return}
 if(!['skip','plus','minus','undo'].includes(a))touchOn=false
 if(planAction(a))return
 if(a.startsWith('pick'))d.x=+a.slice(4)
 if(a==='new'){area.innerHTML='<h2>Neue Übung</h2><form id="mininew"><label>Name<input id="mininame" maxlength="60" required placeholder="z. B. Klimmzüge"></label><button class="primary">Übung hinzufügen</button></form>'+btn('cancel','Zurück','flat');get('name').focus();return}
-if(a==='train'){if(tab&&!d.run&&!d.sets.length)d.m=0;tab=0}
+if(a==='train'){if(tab&&!d.run&&!d.sets.length){d.m=0;d.x=0;d.kind=d.types[0]||0}tab=0}
 if(a==='stats'){tab=1;editing=false}
 if(a.startsWith('mode')){d.m=+a.slice(-1);editing=!!d.m&&!tab}
 if(a==='edit'||a.startsWith('pick'))editing=true
 if(a==='undo'){editing=false;if(d.run)d.run.waiting=false}
 if(a==='skip')d.end=0
 if(a==='minus'||a==='plus'){let v=a==='plus'?15:-15;d.end+=v*1000;d.span=Math.max(1,d.span+v)}
-if(a==='undo'){let r=d.sets.at(-1);d.x=r.x;d.m=r.m;r.reps.pop();if(!r.reps.length)d.sets.pop();else {r.partial=true;if(r.plan)pref().seq=r.plan; }d.end=0}
+if(a==='undo'){let r=d.sets.at(-1);d.x=r.x;d.m=r.m;d.kind=r.kind||0;r.reps.pop();if(!r.reps.length)d.sets.pop();else {r.partial=true;if(r.plan)pref().seq=r.plan; }d.end=0}
 if(a==='finish'){delete d.run;editing=false;if(d.sets.length)d.logs.unshift({time:Date.now(),rows:d.sets});tab=d.sets.length?1:0;d.sets=[];delete d.start;d.end=0}
 save();draw()
 }
 if(globalThis.Tweak){let props={accent:'#059669'},t=new Tweak({container:root,onChange:()=>root.style.setProperty('--accent',props.accent)});t.addColorPicker(props,'accent',{label:'Akzentfarbe'})}
-editing=!!d.m&&!d.sets.length;draw();setInterval(tick,200)
+if(!d.run&&!d.sets.length){d.x=0;d.m=0;d.kind=d.types[0]||0}editing=false;draw();setInterval(tick,200)
 })()
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').catch(console.warn)
 </script>
