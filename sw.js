@@ -1,4 +1,4 @@
-const C='training-lab-journal-fc03d6e',FILES=['./','./index.html','./archiv.html','./app.js','./manifest.json','./icon.png','./icon512.png'];
+const C='training-lab-journal-94fc336',FILES=['./','./index.html','./archiv.html','./app.js','./manifest.json','./icon.png','./icon512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(C).then(c=>c.addAll(FILES.map(url=>new Request(url,{cache:'reload'}))))));
 self.addEventListener('fetch',e=>{
 const req=e.request;
