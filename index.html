@@ -108,6 +108,51 @@ body:has(#minipad:not([hidden])){overflow:hidden}
 #tlmini .trend b{font:700 30px/1.25 var(--display)}
 #tlmini .primaryEnd{background:var(--accent);color:white;border-radius:9999px}#tlmini .primaryEnd:is(:active,:hover){background:var(--pressed);transform:scale(.97)}#tlmini .alert{padding:0 18px}
 @media(max-width:370px){#tlmini .surface{padding-inline:12px}#tlmini .seg button{font-size:14px}}
+/* Gemeinsame Abstände für Training, Planung und Fortschritt */
+#tlmini{--side:20px;--section:24px;--inset:16px;--gap:12px;--label:6px;--tap:48px}
+#tlmini header{padding:20px var(--side) 0}
+#tlmini nav{margin:12px var(--side) 0}
+#tlmini .surface{padding:0 var(--side) calc(20px + env(safe-area-inset-bottom))}
+#tlmini button,#tlmini summary,#tlmini .switch,#tlmini .stride label,#tlmini label.return{min-height:var(--tap)}
+#tlmini .surface>.row:first-child{margin:var(--section) 0 16px}
+#tlmini .surface>.row:first-child h2{margin:0;min-width:0}
+#tlmini .surface>.row:first-child button{flex:none;white-space:nowrap}
+#tlmini .surface>.row:has([data-a="closePlan"]) h2{font-size:clamp(26px,calc(13vw - 15.6px),34px)}
+#tlmini :is(.panel,.totals,.trend,.planCard){padding:var(--inset)}
+#tlmini .totals{margin:0 0 var(--gap);gap:8px}
+#tlmini .totals+.extra{margin:0}
+#tlmini .surface>h3{margin:var(--section) 0 var(--gap)}
+#tlmini .panel h3{margin:12px 0 6px}
+#tlmini .surface>.panel{margin-bottom:var(--gap)}
+#tlmini .cells{grid-template-columns:.6fr 1.15fr 1fr 1fr var(--tap);margin:6px 0}
+#tlmini .cells input{min-height:var(--tap)}
+#tlmini .primary,#tlmini .extra{margin-top:var(--gap)}
+#tlmini .totals+button.extra{margin-top:0}
+#tlmini form label:not(.switch,.return,.stride label){display:grid;gap:var(--label);margin:0;min-width:0}
+#tlmini [data-plan],#tlmini #miniworkout,#tlmini .planCard,#tlmini #miniprefs,#tlmini #mininew{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap)}
+#tlmini [data-plan]{padding:12px 0 0}
+#tlmini [data-times]:not([hidden]){gap:var(--gap)}
+#tlmini form:not(.cells)>button,#tlmini .planCard,#tlmini #minisaved{margin:0}
+#tlmini #minisaved:empty{display:none}
+#tlmini .planCard>.row{margin:-8px 0}
+#tlmini .planCard>.row>div{flex:none}
+#tlmini .planCard>.row button{min-width:48px}
+#tlmini .planFields{grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+#tlmini .planCard>button{max-width:100%}
+#tlmini #miniworkout [name=launch]{margin-top:12px}
+#tlmini .surface>[data-a=fresh]{margin-top:12px}
+#tlmini .seg.metrics button{flex:1 1 auto;white-space:nowrap}
+@media(max-width:359px){
+#tlmini .metrics button{font-size:12px}
+#tlmini .stride label{font-size:13px;gap:4px}
+#tlmini .planCard>.row button{min-width:44px}
+#tlmini .surface>.row:first-child h2{font-size:26px}
+#tlmini .surface>.row:first-child button{padding-inline:4px}
+#tlmini .seg:not(.metrics) button{font-size:13px}
+#tlmini [data-a=choose]{font-size:13px;padding-inline:4px}
+#tlmini .totals{gap:4px}
+#tlmini .totals small{font-size:11px}
+}
 </style>
 <header class="row"><span><svg width="32" height="23" viewBox="0 0 44 32"><path fill="#059669" d="M6 3H30L26 10H19L11 29H3L11 10H2ZM32 3H40L32 22H44L40 29H21Z"/></svg> TRAINING LAB</span><small class="badge" id="tlmode">Lokal</small></header>
 <nav><button data-a="train"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 9V15M5 6V18M5 12H19M19 6V18M22 9V15"/></svg>Training</button><button data-a="stats"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18L9 11L13 14L22 5M15 5H22V12"/></svg>Fortschritt</button></nav>
