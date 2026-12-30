@@ -205,6 +205,54 @@ body:has(#minipad:not([hidden])){overflow:hidden}
 #tlmini .startChoices button:not(.flat){display:flex;align-items:center;text-align:left;gap:14px;padding:18px 16px;border-radius:20px;font-size:17px}
 #tlmini .startChoices svg{width:24px;height:24px;color:var(--accent);flex:none}
 #tlmini .startChoices button:not(.flat):after{content:"›";margin-left:auto;font-size:24px;line-height:1;color:var(--mut)}
+/* Training Lab · Bewegung und Sportgrafik */
+#tlmini{--ease:cubic-bezier(.2,.8,.2,1);min-height:100vh;min-height:100dvh;border:0;border-radius:0;font-variant-numeric:tabular-nums}
+#tlmini header span{display:flex;align-items:center;gap:7px;letter-spacing:-.045em;font-size:17px;font-weight:850;font-style:italic}
+#tlmini header .badge{display:flex;align-items:center;gap:5px;color:#047857}
+#tlmini header .badge:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+#tlmini nav{position:relative;isolation:isolate;border:0;background:#f3f5f6;padding:4px;border-radius:18px}
+#tlmini nav:before{content:"";position:absolute;inset:4px auto 4px 4px;width:calc((100% - 8px)/3);background:white;box-shadow:0 2px 6px #11182710;border-radius:14px;z-index:-1;transform:translateX(var(--offset,0%));transition:transform .35s var(--ease)}
+#tlmini nav button{border:0;color:#626c79;transition:color .25s,transform .2s}
+#tlmini nav button[aria-pressed=true]{color:var(--ink)}
+#tlmini nav button[aria-pressed=true] svg{animation:markIn .38s var(--ease)}
+#tlmini button:not(.startCircle){transition:transform .2s var(--ease),background-color .2s,color .2s}
+#tlmini button:not(.startCircle):active{transform:scale(.965)}
+#tlmini .surface h2{letter-spacing:-.045em;font-weight:750}
+#tlmini[data-opening=true] .surface{position:relative;min-height:calc(100dvh - 124px);isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at center,#daf7ed 0,white 67%)}
+#tlmini .tracks{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+:is(#tlmini,.launchGhost) .surface .startCircle{position:relative;isolation:isolate;width:min(61vw,49dvh,248px);background:linear-gradient(145deg,#08ab7b,#047c5a 84%);border:1px solid #047857;box-shadow:inset 0 2px 3px #ffffff5c,inset 0 -5px 9px #00563f47,0 16px 32px #04785730,0 0 0 7px white,0 0 0 8px #cde7de;gap:10px;font-size:clamp(21px,6.6vw,29px);font-weight:750;letter-spacing:-.035em;animation:powerIn .68s var(--ease)}
+:is(#tlmini,.launchGhost) .startCircle .scaleRing{position:absolute;inset:-16%;width:132%;height:132%;overflow:visible;pointer-events:none;animation:calibrate 1.15s var(--ease)}
+:is(#tlmini,.launchGhost) .startCircle .playMark{width:clamp(30px,10vmin,46px);margin-left:3px}
+#tlmini .startCircle:active{transform:scale(1.035)}
+#tlmini .startChoices{padding-top:32px;gap:14px}
+#tlmini .startChoices h2{font-size:clamp(30px,8.5vw,36px);max-width:12em;margin-bottom:10px}
+#tlmini .startChoices button:not(.flat){background:linear-gradient(115deg,#f3f5f6,#ebf1ef);position:relative;overflow:hidden;min-height:92px;gap:12px;padding:14px 16px;font-weight:650;letter-spacing:-.02em}
+#tlmini .startChoices button:not(.flat):after{color:#047857}
+#tlmini .startChoices .sportArt{width:clamp(59px,18vw,82px);height:auto;transition:transform .35s var(--ease)}
+#tlmini .startChoices button:hover .sportArt{transform:translateY(-3px) rotate(-5deg)}
+#tlmini .startChoices button:first-of-type{background:#111c24;color:white}
+#tlmini .startChoices button:first-of-type:after{color:#6ee7b7}
+#tlmini .trend polyline{stroke:var(--accent);stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:trace .72s var(--ease)}
+#tlmini .trend circle{fill:#047857}
+#tlmini .trend path{fill:var(--accent);opacity:.09}
+#tlmini .trend small,#tlmini .totals small,#tlmini .cells small{color:#53606a}
+#tlmini .seg button[aria-pressed=true]{animation:markIn .28s var(--ease)}
+#tlmini #minipause:not([hidden]),#tlmini #miniwork:not([hidden]),#tlmini #minipad:not([hidden]) strong,#tlmini #setDialog[open] form,#tlmini #minirestore:not([hidden]) span{animation:riseIn .3s var(--ease)}
+#tlmini #setDialog[open]::backdrop{animation:shadeIn .2s}
+#tlmini .switch input:before{transition:transform .25s var(--ease)}
+#tlmini details[open] > :not(summary){animation:riseIn .26s var(--ease)}
+#tlmini .surface .planCard{animation:riseIn .32s var(--ease)}
+#tlmini .surface input:focus,#tlmini .surface select:focus{box-shadow:0 0 0 3px #05966926}
+#tlmini .surface :is(input,select){transition:box-shadow .22s}
+@keyframes riseIn{from{opacity:0;translate:0 10px}}
+@keyframes shadeIn{from{opacity:0}}
+@keyframes powerIn{from{opacity:0;scale:.76}72%{scale:1.025}}
+@keyframes calibrate{from{opacity:0;rotate:-68deg}to{opacity:1;rotate:0deg}}
+@keyframes markIn{from{scale:.88}65%{scale:1.04}}
+@keyframes trace{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@media(max-height:470px){#tlmini .surface .startCircle{width:42dvh;font-size:16px;gap:4px}:is(#tlmini,.launchGhost) .startCircle .playMark{width:22px}}
+@media(prefers-reduced-motion:reduce){#tlmini *,#tlmini *:before,#tlmini *:after,#tlmini dialog::backdrop{animation:none!important;transition:none!important}}
+
 </style>
 <header class="row"><span><svg width="32" height="23" viewBox="0 0 44 32"><path fill="#059669" d="M6 3H30L26 10H19L11 29H3L11 10H2ZM32 3H40L32 22H44L40 29H21Z"/></svg> TRAINING LAB</span><small class="badge" id="tlmode">Lokal</small></header>
 <nav><button data-a="train"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 9V15M5 6V18M5 12H19M19 6V18M22 9V15"/></svg>Training</button><button data-a="workoutHome"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h5M9 2h6"/></svg>Workouts</button><button data-a="stats"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18L9 11L13 14L22 5M15 5H22V12"/></svg>Fortschritt</button></nav>
@@ -489,18 +537,74 @@ day.sessions.push(session)
 }
 return [...days.values()].reverse()
 }
+function trackArt(){
+return '<svg class="tracks" viewBox="0 0 400 700" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#90b9ab" stroke-opacity=".31">'+Array.from({length:10},(_,i)=>'<path d="M-50 '+(135+i*14)+' Q130 '+(153+i*12)+' 225 '+(50+i*12)+' T480 '+(-95+i*15)+' M-40 '+(830-i*16)+' Q110 '+(660-i*10)+' 253 '+(646-i*12)+' T490 '+(489-i*13)+'"/>').join('')+'</g></svg>'
+}
+function scaleRing(){
+return '<svg class="scaleRing" viewBox="0 0 300 300" aria-hidden="true"><circle cx="150" cy="150" r="147" stroke="#c6dfd6" fill="none"/><circle cx="150" cy="150" r="147" stroke="#059669" stroke-width="3" stroke-linecap="round" fill="none" stroke-dasharray="164 298" transform="rotate(-87 150 150)"/>'+Array.from({length:120},(_,i)=>'<path transform="rotate('+i*3+' 150 150)" d="M150 10v'+(i%10===0?13:i%5===0?9:5)+'" stroke="'+(i%10===0?'#047857':'#9dbeb4')+'" stroke-width="'+(i%10===0?2:1)+'"/>').join('')+'<path d="M145 7h10l-5 8z" fill="#047857"/></svg>'
+}
+function sportArt(i){
+const drawings=[
+'<g transform="rotate(-14 40 38)"><rect x="14" y="12" width="44" height="52" rx="6" fill="#047857"/><rect x="21" y="8" width="44" height="52" rx="6" fill="#58d5a5"/><rect x="28" y="5" width="44" height="52" rx="6" fill="#f3fffb"/><path d="M36 17H62M36 26H54M36 35H46" stroke="#182730" stroke-width="4"/><path d="M48 42l5 5 10-12" stroke="#059669" fill="none" stroke-width="4"/></g>',
+'<g transform="rotate(12 42 36)"><rect x="17" y="6" width="47" height="59" rx="6" fill="#162632"/><rect x="21" y="12" width="39" height="48" rx="3" fill="white"/><rect x="30" y="3" width="21" height="12" rx="4" fill="#059669"/><path d="M28 25H52M28 33H49M28 41H40" stroke="#8ba9a4" stroke-width="3"/></g><circle cx="62" cy="50" r="15" fill="#059669"/><path d="M54 50H70M62 42V58" stroke="white" stroke-width="3"/>',
+'<g transform="rotate(-32 44 36)"><rect x="3" y="31" width="82" height="10" rx="3" fill="url(#steelTL)"/>'+[0,1].map(n=>'<g transform="'+(n?'translate(88 0) scale(-1 1)':'translate(0 0)')+'"><rect x="8" y="18" width="10" height="36" rx="3" fill="#263643"/><rect x="17" y="11" width="13" height="50" rx="4" fill="#111c24"/><path d="M20 14V57" stroke="#526571" stroke-width="2"/><rect x="30" y="23" width="5" height="26" rx="2" fill="#059669"/></g>').join('')+'</g>'
+]
+return '<svg aria-hidden="true" class="sportArt" viewBox="0 0 88 72"><defs><linearGradient id="steelTL'+i+'" x2="0" y2="1"><stop stop-color="#65727c"/><stop offset=".45" stop-color="#fff"/><stop offset="1" stop-color="#506474"/></linearGradient></defs>'+drawings[i].replace('#steelTL)','#steelTL'+i+')')+'</svg>'
+}
+const reduceMotion=()=>window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
+let nextMove=0,delayReveal=false
+function launchWave(button){
+if(reduceMotion()||!button.animate)return
+const rect=button.getBoundingClientRect(),x=rect.left+rect.width/2,y=rect.top+rect.height/2
+const radius=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y))
+const wave=document.createElement('div')
+wave.setAttribute('aria-hidden','true')
+wave.style.cssText='position:fixed;inset:0;z-index:900;background:linear-gradient(145deg,#08ab7b,#047c5a);pointer-events:none'
+const face=button.cloneNode(true)
+face.removeAttribute('data-a')
+face.setAttribute('aria-hidden','true')
+face.inert=true
+face.style.cssText='position:fixed;display:grid;place-content:center;justify-items:center;border-radius:50%;pointer-events:none;left:'+rect.left+'px;top:'+rect.top+'px;width:'+rect.width+'px;height:'+rect.height+'px;animation:none;z-index:901;margin:0'
+
+document.body.appendChild(wave)
+const ghost=document.createElement('div')
+ghost.className='tl-ui launchGhost'
+ghost.style.cssText='position:fixed;inset:0;min-height:0;max-width:none;pointer-events:none;z-index:901;background:transparent'
+ghost.innerHTML='<div class="surface"></div>'
+ghost.firstChild.appendChild(face)
+document.body.appendChild(ghost)
+const grow=face.animate([{transform:'scale(1)',opacity:1},{transform:'scale(1.55)',opacity:0}],{duration:280,easing:'ease-in'})
+grow.onfinish=grow.oncancel=()=>ghost.remove();setTimeout(()=>ghost.remove(),700)
+const circle=r=>'circle('+r+'px at '+x+'px '+y+'px)'
+const anim=wave.animate([{clipPath:circle(rect.width/2),opacity:1},{clipPath:circle(radius),opacity:1,offset:.55},{clipPath:circle(radius),opacity:0}],{duration:610,easing:'cubic-bezier(.45,0,.2,1)'})
+anim.onfinish=anim.oncancel=()=>wave.remove()
+delayReveal=true
+}
+if(typeof MutationObserver!=='undefined'){
+new MutationObserver(()=>{
+const start=delayReveal?230:0,dx=nextMove
+delayReveal=false;nextMove=0
+if(reduceMotion()||!area.animate)return
+const menu=area.querySelector('.startChoices')
+const parts=Array.from((menu||area).children).filter(el=>!el.hidden&&el.id!=='minipad'&&!el.classList.contains('startCircle'))
+parts.slice(0,12).forEach((el,i)=>{
+el.animate([{opacity:0,translate:dx+'px '+(dx?0:14)+'px'},{opacity:1,translate:'0px 0px'}],{duration:menu?410:300,delay:start+Math.min(i,5)*(menu?55:22),fill:'backwards',easing:'cubic-bezier(.18,.75,.22,1)'})
+})
+}).observe(area,{childList:true})
+}
 function startMenu(){
 const entries=[
 ['library','Workout auswählen','M9 5H21M9 12H21M9 19H21M3 5H4M3 12H4M3 19H4'],
 ['planFromHome','Workout planen','M5 3H19Q21 3 21 5V19Q21 21 19 21H5Q3 21 3 19V5Q3 3 5 3M7 12H17M12 7V17'],
 ['freestyle','Freies Training','M2 9V15M5 6V18M5 12H19M19 6V18M22 9V15']]
-return '<div class="startChoices"><h2>Was möchtest du machen?</h2>'+entries.map(([a,t,path])=>btn(a,'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="'+path+'"/></svg>'+t)).join('')+btn('backHome','Zurück','flat')+'</div>'
+return '<div class="startChoices"><h2>Was möchtest du machen?</h2>'+entries.map(([a,t],i)=>btn(a,sportArt(i)+t)).join('')+btn('backHome','Zurück','flat')+'</div>'
 }
 function draw(){
 root.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String([0,2,1][j]===tab)))
+root.style?.setProperty('--offset',[0,200,100][tab]+'%')
 root.dataset.opening=String(tab===0&&screen==='opening')
 if(tab===0&&screen==='opening'){
-area.innerHTML=btn('startMenu','<svg aria-hidden="true" viewBox="0 0 48 48" fill="currentColor"><path d="M13 8Q13 3 18 6L42 21Q46 24 42 27L18 42Q13 45 13 40Z"/></svg><span>Training <br>'+(d.run||d.sets.length?'fortsetzen':'starten')+'</span>','startCircle')
+area.innerHTML=trackArt()+btn('startMenu',scaleRing()+'<svg class="playMark" aria-hidden="true" viewBox="0 0 48 48" fill="currentColor"><path d="M13 8Q13 3 18 6L42 21Q46 24 42 27L18 42Q13 45 13 40Z"/></svg><span>Training <br>'+(d.run||d.sets.length?'fortsetzen':'starten')+'</span>','startCircle')
 return
 }
 
@@ -662,7 +766,7 @@ const title=[d.kind===2?'Höchstes Zusatzgewicht pro Tag':'Höchstes Gewicht pro
 const picker=d.kind===1?'':'<div class="seg metrics" role="group" aria-label="Leistungskurve">'+[d.kind===2?'+ kg':'Gewicht','Wiederholungen','Volumen'].map((name,i)=>'<button data-a="metric'+i+'" aria-pressed="'+(metric===i)+'">'+name+'</button>').join('')+'</div>'
 if(!logs.length)return picker+'<p>Für diese Übung und Satzart gibt es noch keine abgeschlossene Einheit. Hake im Training einen vollständigen Satz ab und tippe auf „Beenden“. Dann erscheint hier dein Verlauf.</p>'
 let a=logs.slice(0,6).reverse(),vals=a.map(l=>value(l.rows)),peak=Math.max(1,...vals),last=vals.at(-1),delta=last-vals.at(-2),x=j=>24+252*j/Math.max(1,a.length-1),y=v=>111-78*v/peak
-return picker+'<div class="trend" aria-live="polite"><small style="color:var(--ink)">'+title+'</small><b>'+fmt(last)+unit+'</b><small>'+(a.length>1?(delta>0?'+':'')+fmt(delta)+unit+' zum vorherigen Trainingstag':'Erster Trainingstag')+'</small><svg viewBox="0 0 300 145" width="100%"><path fill="#9CA3AF" opacity=".18" d="M24 115 '+vals.map((v,j)=>'L'+x(j)+' '+y(v)).join(' ')+' L'+x(a.length-1)+' 115Z"/><polyline fill="none" stroke="#111827" stroke-width="3" points="'+vals.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'+vals.map((v,j)=>'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4" fill="#111827"/><text x="'+x(j)+'" y="'+(y(v)-11)+'" fill="#111827" text-anchor="middle" font-size="11">'+fmt(v)+'</text><text x="'+x(j)+'" y="136" fill="#111827" text-anchor="middle" font-size="12">'+date(a[j].time).slice(0,5)+'</text>').join('')+'</svg></div><p class="swipeHint">Satz antippen zum Bearbeiten oder Löschen. Ein Wisch nach links auf Datum oder Uhrzeit löscht die ganze Einheit.</p>'+logs.map(day=>dayHistory(day,value,unit)).join('')
+return picker+'<div class="trend" aria-live="polite"><small style="color:var(--ink)">'+title+'</small><b>'+fmt(last)+unit+'</b><small>'+(a.length>1?(delta>0?'+':'')+fmt(delta)+unit+' zum vorherigen Trainingstag':'Erster Trainingstag')+'</small><svg viewBox="0 0 300 145" width="100%"><path fill="#9CA3AF" opacity=".18" d="M24 115 '+vals.map((v,j)=>'L'+x(j)+' '+y(v)).join(' ')+' L'+x(a.length-1)+' 115Z"/><polyline pathLength="1" fill="none" stroke="#111827" stroke-width="3" points="'+vals.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'+vals.map((v,j)=>'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4" fill="#111827"/><text x="'+x(j)+'" y="'+(y(v)-11)+'" fill="#111827" text-anchor="middle" font-size="11">'+fmt(v)+'</text><text x="'+x(j)+'" y="136" fill="#111827" text-anchor="middle" font-size="12">'+date(a[j].time).slice(0,5)+'</text>').join('')+'</svg></div><p class="swipeHint">Satz antippen zum Bearbeiten oder Löschen. Ein Wisch nach links auf Datum oder Uhrzeit löscht die ganze Einheit.</p>'+logs.map(day=>dayHistory(day,value,unit)).join('')
 }
 function tick(){
 if(get("time"))get("time").textContent=clock(d.start?Math.floor(((held?.at??Date.now())-d.start)/1000):0);let box=get('pause');if(!box)return
@@ -717,6 +821,9 @@ root.addEventListener('click',e=>{if(Date.now()<blockedUntil){e.preventDefault()
 root.onclick=e=>{
 let b=e.target.closest('button[data-a]');if(!b)return
 let a=b.dataset.a
+if(a==='startMenu')launchWave(b)
+const direction=['train','workoutHome','stats'].indexOf(a)
+nextMove=direction<0?0:Math.sign(direction-[0,2,1].indexOf(tab))*22
 if(a==='startMenu'||a==='backHome'||a==='freestyle'){
 screen=a==='backHome'?'opening':a==='freestyle'||d.run||d.sets.length?'session':'menu'
 tab=0
