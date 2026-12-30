@@ -253,6 +253,88 @@ body:has(#minipad:not([hidden])){overflow:hidden}
 @media(max-height:470px){#tlmini .surface .startCircle{width:42dvh;font-size:16px;gap:4px}:is(#tlmini,.launchGhost) .startCircle .playMark{width:22px}}
 @media(prefers-reduced-motion:reduce){#tlmini *,#tlmini *:before,#tlmini *:after,#tlmini dialog::backdrop{animation:none!important;transition:none!important}}
 
+#tlmini .sportHead{display:flex;align-items:center;justify-content:space-between;gap:8px;isolation:isolate;position:relative;overflow:hidden;padding:16px 18px;min-height:108px;border-radius:20px;margin:20px 0 16px;background:linear-gradient(110deg,#101c26 32%,#173b39);color:white}
+#tlmini .heroText{min-width:0;flex:1}
+#tlmini .sportHead h2{color:white;font-weight:760;letter-spacing:-.04em;font-size:clamp(23px,6.8vw,30px);margin:0;line-height:1.13;text-wrap:balance;overflow-wrap:anywhere}
+#tlmini .sportHead h2:before{display:block;content:"";width:31px;height:5px;transform:skewX(-24deg);background:repeating-linear-gradient(90deg,#50e6ac 0 7px,transparent 7px 11px);margin:0 0 10px 2px}
+#tlmini .sportHead .sportArt{width:26%;max-width:96px;flex:none;filter:drop-shadow(0 6px 6px #0003);animation:equipmentIn .48s var(--ease)}
+#tlmini .sportHead:before{content:"";position:absolute;inset:-83px -142px -75px 30%;transform:rotate(-30deg);border-radius:50%;background:repeating-radial-gradient(ellipse,transparent 0 10px,#7af9c329 10px 11px);mask-image:linear-gradient(90deg,transparent,#000 38%);z-index:-1}
+#tlmini .sportHead button{padding:0;background:transparent;color:#79f4c7;text-align:left;min-height:44px}
+#tlmini .sportHead:has(button){padding-block:14px 6px}
+#tlmini .sportHead button[data-a=closePlan]:before{content:"‹ ";font-size:18px}
+#tlmini .sportHead:has(+.totals){margin-bottom:0;border-radius:20px 20px 0 0}
+#tlmini .sportHead+.totals{background:#101c26;color:white;border-radius:0 0 20px 20px;border-top:1px solid #ffffff24;margin-bottom:16px}
+#tlmini .totals small,#tlmini .trend small{color:#c3d6d5}
+#tlmini .totals b{font-weight:700;letter-spacing:-.03em}
+#tlmini .totals>div:first-child b{color:#73efbd}
+
+#tlmini .surface>.totals+h3{margin:18px 0 8px}
+#tlmini .exercise{background:#f3f5f6;border-radius:16px;padding:4px 12px 4px 4px}
+#tlmini .exercise .sportArt{width:44px;height:42px;left:8px}
+#tlmini .exercise #miniex{padding-left:54px}
+#tlmini .surface>.typeField{font-weight:600;margin:14px 0}
+#tlmini .seg button[aria-pressed=true],#tlmini .stride label:has(:checked){background:#111c24;color:white;box-shadow:none}
+#tlmini .seg button{transition:background .22s,color .22s}
+#tlmini .orderMark{display:inline-grid;place-items:center;flex:none;width:36px;height:32px;background:#111c24;color:#77f2c5;border-radius:10px;font-size:15px;font-weight:800;font-style:italic;letter-spacing:-.03em}
+#tlmini .planCard>.row>b,#tlmini .template h3{display:flex;align-items:center;gap:10px}
+#tlmini .planCard,#tlmini .template,#tlmini .panel{background:linear-gradient(115deg,#f3f5f6 40%,#e9f1ee)}
+#tlmini .planCard>.row button{font-size:21px;color:#047857}
+#tlmini .planCard>select{font-weight:700}
+#tlmini .planCard label,#tlmini [data-plan] label{font-size:14px;font-weight:550}
+#tlmini .planCard .normalTargets input{font-size:18px;font-weight:700}
+#tlmini .template p{margin:0;padding:12px 0;border-top:1px solid #102f2717;line-height:1.6}
+#tlmini .template h3{margin:0 0 14px;font-size:19px}
+#tlmini .primary,#tlmini .check{background:linear-gradient(130deg,#059669,#047857);box-shadow:inset 0 1px 0 #ffffff35}
+#tlmini .primary:active,#tlmini .check:active{background:#047857}
+#tlmini button:disabled{opacity:.55}
+#tlmini .cells input{font-weight:700;font-size:19px}
+#tlmini .cells.done{color:#047857}
+#tlmini .dial{position:relative;width:192px;height:192px;margin:38px auto}
+#tlmini .dial>.scaleRing{position:absolute;width:130%;height:130%;left:-15%;top:-15%;animation:calibrate .6s var(--ease);pointer-events:none}
+#tlmini .dial div{width:174px;height:174px;background:#111c24;color:white;border:5px solid white}
+#tlmini .dial small{color:#71efbf;letter-spacing:.035em}
+#tlmini .dial b{font-size:42px;letter-spacing:-.045em}
+#tlmini .trend{background:#111c24;color:white;overflow:hidden}
+#tlmini .trend b{display:block;color:white;margin-block:4px;font-size:32px;font-weight:750;letter-spacing:-.035em}
+#tlmini .trend svg{margin-top:12px;overflow:visible}
+#tlmini .trend text{fill:white;font-weight:550}
+#tlmini .trend polyline{stroke:#5fefba}
+#tlmini .trend circle{fill:#111c24;stroke:#5fefba;stroke-width:2.5px}
+#tlmini .trend path{fill:url(#tlGraphFill);opacity:1}
+#tlmini .trend .chartGrid{stroke:#ffffff25;stroke-dasharray:3 4;stroke-width:1}
+#tlmini .emptySport{padding:18px 16px;border-radius:18px;background:linear-gradient(110deg,#f3f5f6,#ebf3f0);margin-top:16px}
+#tlmini .emptySport p{margin:6px 0 0}
+#tlmini .emptySport h3{display:flex;align-items:center;gap:10px}
+#tlmini .emptySport h3:before{content:"";width:18px;height:16px;flex:none;background:linear-gradient(90deg,#059669 0 25%,transparent 25% 37%,#059669 37% 62%,transparent 62% 74%,#059669 74%);clip-path:polygon(0 65%,37% 65%,37% 34%,74% 34%,74% 0,100% 0,100% 100%,0 100%)}
+#tlmini .surface .sportHead+.primary{margin:0}
+#tlmini .swipeHint{color:#53606a;line-height:1.5}
+#tlmini .savedSet b{font-size:14px;color:#047857}
+@media(max-width:359px){#tlmini .sportHead{padding-inline:14px}#tlmini .sportHead .sportArt{width:23%}#tlmini .planCard>.row>b{gap:4px;font-size:13px}#tlmini .planCard .orderMark{width:25px}#tlmini .totals{padding-inline:12px}#tlmini .exercise #miniex{font-size:15px;padding-left:44px}#tlmini .exercise .sportArt{width:34px}}
+@keyframes equipmentIn{from{opacity:0;transform:translate(12px,4px) rotate(7deg) scale(.92)}}
+
+#tlmini .surface:has(#minipause:not([hidden]))>:is(.typeField,.seg,h3){display:none}
+#tlmini .surface:has(#minipause:not([hidden]))>.exercise{margin-bottom:20px}
+#tlmini #minipad button[data-a=hit]{background:radial-gradient(ellipse at center,#e0f8ef,white 70%);isolation:isolate}
+#tlmini #minipad button[data-a=hit]:active{background:#d2f3e7}
+#tlmini #minipad .tracks{pointer-events:none}
+#tlmini #minipad .badge{background:#111c24;color:#77f2c5;padding:7px 14px}
+#tlmini #minipad .hint{color:#047857}
+#tlmini #minipad .leave{background:#111c24;color:white}
+#tlmini #minipad strong{font-weight:800;font-style:italic;padding-right:.09em}
+#tlmini .sportHead .sportArt rect[fill="#111c24"]{stroke:#70dcb0;stroke-width:1px}
+#tlmini .trend .chartGrid{pointer-events:none}
+#tlmini .trend svg text{font-variant-numeric:tabular-nums}
+#tlmini .planCard>.row>div{display:flex}
+#tlmini .template h3,#tlmini .panel h3{overflow-wrap:anywhere}
+#tlmini .surface:has(.sportHead) .exercise svg{pointer-events:none}
+#tlmini .exercisePick{position:relative;display:flex;align-items:center;min-height:48px;flex:1;min-width:0;background:white;border-radius:14px;padding:8px 32px 8px 12px;font-size:16px;font-weight:650;line-height:1.26;overflow-wrap:anywhere}
+#tlmini .exercise .exercisePick{margin-left:50px;background:transparent;padding-left:0;padding-right:20px}
+#tlmini .exercisePick:after{content:"";position:absolute;right:12px;width:6px;height:6px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);pointer-events:none}
+#tlmini .exercise .exercisePick:after{right:4px}
+#tlmini .exercisePick:focus-within{outline:2px solid #059669;outline-offset:1px}
+#tlmini .exercisePick select{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+#tlmini .exercisePick:has(select:disabled):after{display:none}
+#tlmini .exercise .flat{flex:none}
 </style>
 <header class="row"><span><svg width="32" height="23" viewBox="0 0 44 32"><path fill="#059669" d="M6 3H30L26 10H19L11 29H3L11 10H2ZM32 3H40L32 22H44L40 29H21Z"/></svg> TRAINING LAB</span><small class="badge" id="tlmode">Lokal</small></header>
 <nav><button data-a="train"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 9V15M5 6V18M5 12H19M19 6V18M22 9V15"/></svg>Training</button><button data-a="workoutHome"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h5M9 2h6"/></svg>Workouts</button><button data-a="stats"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18L9 11L13 14L22 5M15 5H22V12"/></svg>Fortschritt</button></nav>
@@ -280,10 +362,10 @@ const keyFor=r=>r.x+'-'+r.m+(r.kind?'-'+r.kind:'')
 const kindField=(r,i,locked=false)=>'<label class="typeField">Trainingsart<select '+(i==null?'id="minikind"':'data-idx="'+i+'" data-field="kind"')+(locked?' disabled':'')+'>'+kinds.map((name,j)=>'<option value="'+j+'" '+((r.kind||0)===j?'selected':'')+'>'+name+'</option>').join('')+'</select></label>'
 const weightText=(r)=>r.kind===1?'Körpergewicht':(r.kind===2?'+':'')+fmt(r.kg)+' kg'
 function library(){
-area.innerHTML='<h2>Workouts</h2>'+btn('choose','＋ Neues Workout','primary')+
+area.innerHTML=sportHeader('Workouts',0)+btn('choose','＋ Neues Workout','primary')+
 (d.draft&&d.draft.id==null?btn('resumeDraft','Entwurf fortsetzen','extra'):'')+
 (d.run||d.sets.length?'<p>Beende zuerst dein laufendes Training, um ein Workout zu starten.</p>':'')+
-(d.workouts.length?d.workouts.map((w,i)=>'<section class="panel template"><h3>'+esc(w.title)+'</h3>'+w.items.map(r=>'<p><b>'+esc(d.names[r.x])+'</b><br>'+kinds[r.kind||0]+' · '+info(r)+'</p>').join('')+
+(d.workouts.length?d.workouts.map((w,i)=>'<section class="panel template"><h3>'+orderMark(i)+esc(w.title)+'</h3>'+w.items.map(r=>'<p><b>'+esc(d.names[r.x])+'</b><br>'+kinds[r.kind||0]+' · '+info(r)+'</p>').join('')+
 (!d.run&&!d.sets.length?btn('startSaved'+i,'Training starten','primary'):'')+'<div class="row">'+btn('loadPlan'+i,'Bearbeiten','flat')+btn('deletePlan'+i,'Löschen','flat')+'</div></section>').join(''):'<p>Hier findest du deine gespeicherten Workouts.</p>')
 }
 function launchWorkout(w){
@@ -434,8 +516,8 @@ return '<div class="normalTargets">'+[['kg',r.kind===2?'+ kg':'kg',r.kind===2?'Z
 const info=r=>r.count+' × '+(r.m?'Treppe · '+(r.settings||defaults(r)).seq.join(' → '):r.normal?r.normal.reps+' Wdh.'+(r.kind===1?'':' · '+weightText({...r,kg:r.normal.kg})):'normaler Satz')
 function planPage(){
 const w=d.draft
-area.innerHTML='<div class="row"><h2>Workout planen</h2>'+btn('closePlan','Zurück','flat')+'</div><form id="miniworkout"><label>Workoutname<input maxlength="60" name="title" placeholder="z. B. Oberkörper" value="'+esc(w.title)+'"></label>'+
-w.items.map((r,i)=>'<section class="planCard"><div class="row"><b>Übung '+(i+1)+'</b><div>'+(i?btn('up'+i,'↑','flat" aria-label="Nach oben'):'')+(i<w.items.length-1?btn('down'+i,'↓','flat" aria-label="Nach unten'):'')+btn('remove'+i,'×','flat" aria-label="Entfernen')+'</div></div><select aria-label="Übung '+(i+1)+'" data-idx="'+i+'" data-field="x">'+d.names.map((n,j)=>'<option value="'+j+'" '+(r.x===j?'selected':'')+'>'+esc(n)+'</option>').join('')+'<option value="-1">＋ Neue Übung …</option></select>'+kindField(r,i)+'<div class="planFields"><label>Satzart<select data-idx="'+i+'" data-field="m"><option value="0">Normal</option><option value="1" '+(r.m?'selected':'')+'>Treppe</option></select></label><label>Sätze<input type="number" inputmode="numeric" min="1" max="99" required data-idx="'+i+'" data-field="count" value="'+r.count+'"></label></div>'+(r.m?btn('ladder'+i,'Treppe · '+(r.settings||defaults(r)).seq.join(' → '),'flat'):normalFields(r,i))+'</section>').join('')+
+area.innerHTML=sportHeader('Workout planen',1,btn('closePlan','Zurück','flat'))+'<form id="miniworkout"><label>Workoutname<input maxlength="60" name="title" placeholder="z. B. Oberkörper" value="'+esc(w.title)+'"></label>'+
+w.items.map((r,i)=>'<section class="planCard"><div class="row"><b>'+orderMark(i)+'Übung</b><div>'+(i?btn('up'+i,'↑','flat" aria-label="Nach oben'):'')+(i<w.items.length-1?btn('down'+i,'↓','flat" aria-label="Nach unten'):'')+btn('remove'+i,'×','flat" aria-label="Entfernen')+'</div></div><div class="exercisePick"><span aria-hidden="true">'+esc(d.names[r.x])+'</span><select aria-label="Übung '+(i+1)+'" data-idx="'+i+'" data-field="x">'+d.names.map((n,j)=>'<option value="'+j+'" '+(r.x===j?'selected':'')+'>'+esc(n)+'</option>').join('')+'<option value="-1">＋ Neue Übung …</option></select></div>'+kindField(r,i)+'<div class="planFields"><label>Satzart<select data-idx="'+i+'" data-field="m"><option value="0">Normal</option><option value="1" '+(r.m?'selected':'')+'>Treppe</option></select></label><label>Sätze<input type="number" inputmode="numeric" min="1" max="99" required data-idx="'+i+'" data-field="count" value="'+r.count+'"></label></div>'+(r.m?btn('ladder'+i,'Treppe · '+(r.settings||defaults(r)).seq.join(' → '),'flat'):normalFields(r,i))+'</section>').join('')+
 btn('append','＋ Übung hinzufügen','extra')+'<button class="primary" name="launch" '+(d.run||d.sets.length||!w.items.length?'disabled':'')+'>Speichern &amp; Training starten</button><button class="extra" name="store" '+(!w.items.length?'disabled':'')+'>Workout speichern</button><div role="status" id="minisaved"></div></form>'
 let f=get('workout')
 f.oninput=e=>{
@@ -513,7 +595,7 @@ else if(/^(remove|up|down|ladder)\d+$/.test(a)){
 let i=+a.match(/\d+/)[0],rows=d.draft.items
 if(a.startsWith('ladder')){
 let r=rows[i],v=r.settings||defaults(r)
-area.innerHTML='<h2>'+esc(d.names[r.x])+'</h2>'+editor(v,r.kind||0).replace(/<label class="switch">Sprachsteuerung.*?<\/label>/,'')
+area.innerHTML=sportHeader(esc(d.names[r.x]),1)+editor(v,r.kind||0).replace(/<label class="switch">Sprachsteuerung.*?<\/label>/,'')
 wire(area,v,settings=>{r.settings=settings;save();planPage()},planPage);return true
 }
 if(a.startsWith('remove'))rows.splice(i,1)
@@ -592,6 +674,13 @@ el.animate([{opacity:0,translate:dx+'px '+(dx?0:14)+'px'},{opacity:1,translate:'
 })
 }).observe(area,{childList:true})
 }
+function sportHeader(title,icon,action=''){
+const picture=icon===3?'<svg class="sportArt" viewBox="0 0 96 76" aria-hidden="true"><g transform="skewX(-11)"><path d="M20 61V45h13v16M41 61V35h13v26M62 61V24h13v37" fill="#397364"/><path d="M20 61V45M41 61V35M62 61V24" stroke="#61e9b7" stroke-width="3"/><path d="M12 38L37 19L52 25L80 6M66 6H80V20" fill="none" stroke="#eafff8" stroke-linejoin="round" stroke-width="4"/></g></svg>':sportArt(icon)
+return '<div class="sportHead"><div class="heroText"><h2>'+title+'</h2>'+action+'</div>'+picture+'</div>'
+}
+function orderMark(i){
+return '<span class="orderMark">'+String(i+1).padStart(2,'0')+'</span>'
+}
 function startMenu(){
 const entries=[
 ['library','Workout auswählen','M9 5H21M9 12H21M9 19H21M3 5H4M3 12H4M3 19H4'],
@@ -615,14 +704,14 @@ if(run){let r=run.items[run.pos];d.x=r.x;d.m=r.m;d.kind=r.kind||0}
 let p=pref(),own=(run?d.sets.slice(run.offset):d.sets).filter(match),part=own.at(-1)?.partial?own.at(-1):null,idx=part?.reps.length||0,locked=d.sets.at(-1)?.partial
 let logs=trainingDays(d.logs.map((l,index)=>({index,time:l.time,rows:l.rows.filter(match)})).filter(l=>l.rows.length))
 
-let complete=d.sets.filter(r=>!r.partial),top='<div class="row"><h2>'+(tab?'Fortschritt':run?esc(run.title):'Mein Training')+'</h2>'+(run&&!locked?btn('endPlan','Beenden','flat'):!tab&&complete.length&&!locked?btn('finish','Beenden','primaryEnd'):'')+'</div>'
+let complete=d.sets.filter(r=>!r.partial),top=sportHeader(tab?'Fortschritt':run?esc(run.title):'Mein Training',tab?3:2,run&&!locked?btn('endPlan','Beenden','flat'):!tab&&complete.length&&!locked?btn('finish','Beenden','primaryEnd'):'')
 if(!tab)top+='<div class="totals"><div><small>Dauer</small><b id="minitime">0:00</b></div><div><small>Sätze</small><b>'+complete.length+'</b></div><div><small>'+(d.kind===1?'Wdh. gesamt':'Volumen · kg')+'</small><b>'+fmt(d.kind===1?d.sets.reduce((n,r)=>n+r.reps.reduce((a,b)=>a+b,0),0):sum(d.sets))+'</b></div></div>'
 if(run){top=runView(top,run);if(top===null)return;top+='<p>'+kinds[d.kind]+'</p>'}
 else{
 if(!tab&&!locked){
 top+='<h3>Freies Training</h3>'
 }
-top+='<div class="exercise"><svg width="42" height="42" viewBox="0 0 44 44"><circle cx="22" cy="22" r="22" fill="#F3F4F6"/><g transform="rotate(-35 22 22)" stroke="#059669" stroke-linecap="round" stroke-width="3"><path d="M6 22H38M12 14V30M32 14V30M8 18V26M36 18V26"/></g></svg><select aria-label="Übung wechseln" id="miniex" '+(locked?'disabled':'')+'>'+d.names.map((n,j)=>'<option '+(j===d.x?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select>'+(!tab&&!locked?btn('new','＋ Neu','flat'):'')+'</div>'
+top+='<div class="exercise">'+sportArt(2).replaceAll('steelTL2','steelExercise')+'<div class="exercisePick"><span aria-hidden="true">'+esc(d.names[d.x])+'</span><select aria-label="Übung wechseln" id="miniex" '+(locked?'disabled':'')+'>'+d.names.map((n,j)=>'<option '+(j===d.x?'selected':'')+'>'+esc(n)+'</option>').join('')+'</select></div>'+(!tab&&!locked?btn('new','＋ Neu','flat'):'')+'</div>'
 top+=kindField(d,null,locked)+'<div class="seg">'+['Normale Sätze','Treppensätze'].map((t,j)=>'<button data-a="mode'+j+'" aria-pressed="'+(j===d.m)+'" '+(locked?'disabled':'')+'>'+t+'</button>').join('')+'</div>'
 }
 if(tab){area.innerHTML=top+stats(logs);return}
@@ -642,9 +731,9 @@ list+=finished.map((r,j)=>'<div class="cells done"><b>'+(j+1)+'</b><small>'+prev
 list+='<form id="miniset" class="cells"><b>'+(finished.length+1)+'</b><small>'+previous(index,idx)+'</small><input type="number" step="any" min="0" max="2000" inputmode="decimal" aria-label="'+(d.kind===2?'Zusatzgewicht':'Gewicht')+' in kg" id="minikg" required value="'+(part?.kg??p.kg)+'" '+(part?'readonly':'')+'><input type="number" min="1" max="1000" inputmode="numeric" id="minirep" aria-label="Wiederholungen" required value="'+(d.m?p.seq[idx]:p.reps)+'"><button class="check" aria-label="Abhaken">✓</button></form>'
 if(d.m)list+=p.seq.slice(idx+1).map((r,j)=>'<div class="cells"><small>'+(idx+j+2)+'</small><small>'+previous(index,idx+j+1)+'</small><small>–</small><small>'+r+'</small><small>○</small></div>').join('')
 if(d.m)config=btn('touch','Touch-Modus starten','extra')+config
-area.innerHTML=top+'<div id="minipause" hidden><div class="dial"><div><small>'+(part?'Stufenpause':'Satzpause')+'</small><b role="timer"></b></div></div><div class="row">'+btn('minus','−15 s')+btn('skip','Überspringen','flat')+btn('plus','+15 s')+'</div></div><div id="miniwork" class="kind'+d.kind+'">'+list+config+'</div>'+(d.m?'<div id="minivoice"></div>':'')+((run?d.sets.length>run.offset:d.sets.length)?'<div class="row"><small>Letzter Eintrag</small>'+btn('undo','Rückgängig','flat')+'</div><small>'+esc(d.names[d.sets.at(-1).x])+' · '+describe(d.sets.at(-1))+'</small>':'')
+area.innerHTML=top+'<div id="minipause" hidden><div class="dial">'+scaleRing()+'<div><small>'+(part?'Stufenpause':'Satzpause')+'</small><b role="timer"></b></div></div><div class="row">'+btn('minus','−15 s')+btn('skip','Überspringen','flat')+btn('plus','+15 s')+'</div></div><div id="miniwork" class="kind'+d.kind+'">'+list+config+'</div>'+(d.m?'<div id="minivoice"></div>':'')+((run?d.sets.length>run.offset:d.sets.length)?'<div class="row"><small>Letzter Eintrag</small>'+btn('undo','Rückgängig','flat')+'</div><small>'+esc(d.names[d.sets.at(-1).x])+' · '+describe(d.sets.at(-1))+'</small>':'')
 if(d.m){
-area.insertAdjacentHTML('beforeend','<div id="minipad" hidden><button type="button" data-a="hit"><span class="move">'+esc(d.names[d.x])+'</span><span class="badge">Stufe '+(idx+1)+' von '+p.seq.length+'</span><strong id="mininum"></strong><span id="miniload"></span><span class="hint">Zum Abhaken irgendwo tippen</span></button>'+btn('leaveTouch','Touch-Modus beenden','leave')+'</div>')
+area.insertAdjacentHTML('beforeend','<div id="minipad" hidden><button type="button" data-a="hit">'+trackArt()+'<span class="move">'+esc(d.names[d.x])+'</span><span class="badge">Stufe '+(idx+1)+' von '+p.seq.length+'</span><strong id="mininum"></strong><span id="miniload"></span><span class="hint">Zum Abhaken irgendwo tippen</span></button>'+btn('leaveTouch','Touch-Modus beenden','leave')+'</div>')
 }
 tick();voiceUI()
 }
@@ -764,9 +853,9 @@ const unit=metric===1?' Wdh.':' kg'
 const value=rows=>metric===0?Math.max(...rows.map(r=>r.kg)):metric===1?rows.reduce((n,r)=>n+r.reps.reduce((a,b)=>a+b,0),0):sum(rows)
 const title=[d.kind===2?'Höchstes Zusatzgewicht pro Tag':'Höchstes Gewicht pro Trainingstag','Alle Wiederholungen pro Trainingstag',d.kind===2?'Tagesvolumen aus Zusatzgewicht':'Trainingsvolumen pro Trainingstag'][metric]
 const picker=d.kind===1?'':'<div class="seg metrics" role="group" aria-label="Leistungskurve">'+[d.kind===2?'+ kg':'Gewicht','Wiederholungen','Volumen'].map((name,i)=>'<button data-a="metric'+i+'" aria-pressed="'+(metric===i)+'">'+name+'</button>').join('')+'</div>'
-if(!logs.length)return picker+'<p>Für diese Übung und Satzart gibt es noch keine abgeschlossene Einheit. Hake im Training einen vollständigen Satz ab und tippe auf „Beenden“. Dann erscheint hier dein Verlauf.</p>'
-let a=logs.slice(0,6).reverse(),vals=a.map(l=>value(l.rows)),peak=Math.max(1,...vals),last=vals.at(-1),delta=last-vals.at(-2),x=j=>24+252*j/Math.max(1,a.length-1),y=v=>111-78*v/peak
-return picker+'<div class="trend" aria-live="polite"><small style="color:var(--ink)">'+title+'</small><b>'+fmt(last)+unit+'</b><small>'+(a.length>1?(delta>0?'+':'')+fmt(delta)+unit+' zum vorherigen Trainingstag':'Erster Trainingstag')+'</small><svg viewBox="0 0 300 145" width="100%"><path fill="#9CA3AF" opacity=".18" d="M24 115 '+vals.map((v,j)=>'L'+x(j)+' '+y(v)).join(' ')+' L'+x(a.length-1)+' 115Z"/><polyline pathLength="1" fill="none" stroke="#111827" stroke-width="3" points="'+vals.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'+vals.map((v,j)=>'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4" fill="#111827"/><text x="'+x(j)+'" y="'+(y(v)-11)+'" fill="#111827" text-anchor="middle" font-size="11">'+fmt(v)+'</text><text x="'+x(j)+'" y="136" fill="#111827" text-anchor="middle" font-size="12">'+date(a[j].time).slice(0,5)+'</text>').join('')+'</svg></div><p class="swipeHint">Satz antippen zum Bearbeiten oder Löschen. Ein Wisch nach links auf Datum oder Uhrzeit löscht die ganze Einheit.</p>'+logs.map(day=>dayHistory(day,value,unit)).join('')
+if(!logs.length)return picker+'<div class="emptySport"><h3>Noch keine Trainingstage</h3><p>Schließe ein Training mit dieser Übung und Satzart ab, um deine ersten Werte zu sehen.</p></div>'
+let a=logs.slice(0,6).reverse(),vals=a.map(l=>value(l.rows)),peak=Math.max(1,...vals),last=vals.at(-1),delta=last-vals.at(-2),x=j=>a.length===1?150:24+252*j/(a.length-1),y=v=>111-78*v/peak
+return picker+'<div class="trend" aria-live="polite"><small>'+title+'</small><b>'+fmt(last)+unit+'</b><small>'+(a.length>1?(delta>0?'+':'')+fmt(delta)+unit+' zum vorherigen Trainingstag':'Erster Trainingstag')+'</small><svg viewBox="0 0 300 145" width="100%"><defs><linearGradient id="tlGraphFill" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#5fefba" stop-opacity=".36"/><stop offset="1" stop-color="#5fefba" stop-opacity=".02"/></linearGradient></defs><g class="chartGrid"><line x1="0" x2="300" y1="35" y2="35"/><line x1="0" x2="300" y1="75" y2="75"/><line x1="0" x2="300" y1="115" y2="115"/></g><path fill="#9CA3AF" opacity=".18" d="M'+x(0)+' 115 '+vals.map((v,j)=>'L'+x(j)+' '+y(v)).join(' ')+' L'+x(a.length-1)+' 115Z"/><polyline pathLength="1" fill="none" stroke="#111827" stroke-width="3" points="'+vals.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'+vals.map((v,j)=>'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4" fill="#111827"/><text x="'+x(j)+'" y="'+(y(v)-11)+'" fill="#111827" text-anchor="middle" font-size="11" '+(fmt(v).length>6?'textLength="43" lengthAdjust="spacingAndGlyphs"':'')+'>'+fmt(v)+'</text><text x="'+x(j)+'" y="136" fill="#111827" text-anchor="middle" font-size="12">'+date(a[j].time).slice(0,5)+'</text>').join('')+'</svg></div><p class="swipeHint">Satz antippen zum Bearbeiten oder Löschen. Ein Wisch nach links auf Datum oder Uhrzeit löscht die ganze Einheit.</p>'+logs.map(day=>dayHistory(day,value,unit)).join('')
 }
 function tick(){
 if(get("time"))get("time").textContent=clock(d.start?Math.floor(((held?.at??Date.now())-d.start)/1000):0);let box=get('pause');if(!box)return
