@@ -179,6 +179,10 @@ body:has(#minipad:not([hidden])){overflow:hidden}
 #tlmini #minirestore button{flex:none;padding-inline:10px}
 #tlmini:has(#minirestore:not([hidden])) .surface{padding-bottom:110px}
 @media(prefers-reduced-motion:reduce){#tlmini .swipeBox .entry{transition:none}}
+#tlmini details.dayGroup{margin:0;border-top:0;border-bottom:1px solid var(--line)}
+#tlmini .dayGroup summary{display:block;text-align:left;padding:13px 0}
+#tlmini .dayGroup summary>span{font-size:13px;font-weight:400}
+#tlmini .dayGroup .entry{padding-left:12px}
 </style>
 <header class="row"><span><svg width="32" height="23" viewBox="0 0 44 32"><path fill="#059669" d="M6 3H30L26 10H19L11 29H3L11 10H2ZM32 3H40L32 22H44L40 29H21Z"/></svg> TRAINING LAB</span><small class="badge" id="tlmode">Lokal</small></header>
 <nav><button data-a="train"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 9V15M5 6V18M5 12H19M19 6V18M22 9V15"/></svg>Training</button><button data-a="library"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h5M9 2h6"/></svg>Workouts</button><button data-a="stats"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18L9 11L13 14L22 5M15 5H22V12"/></svg>Fortschritt</button></nav>
@@ -450,13 +454,25 @@ area.innerHTML='<h2>Workout beenden?</h2><p>Abgeschlossene Sätze bleiben im Ver
 save();draw();return true
 }
 
+function trainingDays(sessions){
+const days=new Map()
+for(const session of [...sessions].sort((a,b)=>a.time-b.time||b.index-a.index)){
+const t=new Date(session.time)
+const key=[t.getFullYear(),t.getMonth(),t.getDate()].join('-')
+if(!days.has(key))days.set(key,{time:session.time,rows:[],sessions:[]})
+const day=days.get(key)
+day.rows.push(...session.rows)
+day.sessions.push(session)
+}
+return [...days.values()].reverse()
+}
 function draw(){
 root.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String([0,2,1][j]===tab)))
 if(tab===2){if(d.planning&&d.draft)planPage();else library();return}
 let run=!tab&&d.run
 if(run){let r=run.items[run.pos];d.x=r.x;d.m=r.m;d.kind=r.kind||0}
 let p=pref(),own=(run?d.sets.slice(run.offset):d.sets).filter(match),part=own.at(-1)?.partial?own.at(-1):null,idx=part?.reps.length||0,locked=d.sets.at(-1)?.partial
-let logs=d.logs.map((l,index)=>({index,time:l.time,rows:l.rows.filter(match)})).filter(l=>l.rows.length)
+let logs=trainingDays(d.logs.map((l,index)=>({index,time:l.time,rows:l.rows.filter(match)})).filter(l=>l.rows.length))
 
 let complete=d.sets.filter(r=>!r.partial),top='<div class="row"><h2>'+(tab?'Fortschritt':run?esc(run.title):'Mein Training')+'</h2>'+(run&&!locked?btn('endPlan','Beenden','flat'):!tab&&complete.length&&!locked?btn('finish','Beenden','primaryEnd'):'')+'</div>'
 if(!tab)top+='<div class="totals"><div><small>Dauer</small><b id="minitime">0:00</b></div><div><small>Sätze</small><b>'+complete.length+'</b></div><div><small>'+(d.kind===1?'Wdh. gesamt':'Volumen · kg')+'</small><b>'+fmt(d.kind===1?d.sets.reduce((n,r)=>n+r.reps.reduce((a,b)=>a+b,0),0):sum(d.sets))+'</b></div></div>'
@@ -545,15 +561,24 @@ cancelSwipe()
 if(g.active&&g.el.isConnected&&dx>=Math.max(92,g.width*.35)&&dx>Math.abs(g.y-e.clientY)*1.5)removeTraining(+g.el.dataset.log)
 })
 for(const type of ['pointercancel','lostpointercapture'])area.addEventListener(type,e=>{if(gesture?.id===e.pointerId)cancelSwipe()})
+function dayHistory(day,value,unit){
+const total='<div class="row"><b>'+date(day.time)+'</b><b>'+fmt(value(day.rows))+unit+'</b></div>'
+const combined=day.sessions.length>1
+const entries=day.sessions.map(session=>{
+const label=combined?'<b>'+new Date(session.time).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr</b>':total
+return '<div class="swipeBox"><span aria-hidden="true">Löschen</span><div class="entry" data-log="'+session.index+'">'+label+'<small>'+session.rows.map(describe).join(' · ')+'</small></div></div>'
+}).join('')
+return combined?'<details class="dayGroup"><summary>'+total+'<span>'+day.rows.length+' Sätze aus '+day.sessions.length+' Einheiten</span></summary>'+entries+'</details>':entries
+}
 function stats(logs){
 const metric=d.kind===1?1:chosenMetric
 const unit=metric===1?' Wdh.':' kg'
 const value=rows=>metric===0?Math.max(...rows.map(r=>r.kg)):metric===1?rows.reduce((n,r)=>n+r.reps.reduce((a,b)=>a+b,0),0):sum(rows)
-const title=[d.kind===2?'Höchstes Zusatzgewicht':'Höchstes Gewicht pro Einheit','Alle Wiederholungen pro Einheit',d.kind===2?'Volumen aus Zusatzgewicht':'Trainingsvolumen pro Einheit'][metric]
+const title=[d.kind===2?'Höchstes Zusatzgewicht pro Tag':'Höchstes Gewicht pro Trainingstag','Alle Wiederholungen pro Trainingstag',d.kind===2?'Tagesvolumen aus Zusatzgewicht':'Trainingsvolumen pro Trainingstag'][metric]
 const picker=d.kind===1?'':'<div class="seg metrics" role="group" aria-label="Leistungskurve">'+[d.kind===2?'+ kg':'Gewicht','Wiederholungen','Volumen'].map((name,i)=>'<button data-a="metric'+i+'" aria-pressed="'+(metric===i)+'">'+name+'</button>').join('')+'</div>'
 if(!logs.length)return picker+'<p>Für diese Übung und Satzart gibt es noch keine abgeschlossene Einheit. Hake im Training einen vollständigen Satz ab und tippe auf „Beenden“. Dann erscheint hier dein Verlauf.</p>'
 let a=logs.slice(0,6).reverse(),vals=a.map(l=>value(l.rows)),peak=Math.max(1,...vals),last=vals.at(-1),delta=last-vals.at(-2),x=j=>24+252*j/Math.max(1,a.length-1),y=v=>111-78*v/peak
-return picker+'<div class="trend" aria-live="polite"><small style="color:var(--ink)">'+title+'</small><b>'+fmt(last)+unit+'</b><small>'+(a.length>1?(delta>0?'+':'')+fmt(delta)+unit+' zur vorherigen Einheit':'Erste Einheit')+'</small><svg viewBox="0 0 300 145" width="100%"><path fill="#9CA3AF" opacity=".18" d="M24 115 '+vals.map((v,j)=>'L'+x(j)+' '+y(v)).join(' ')+' L'+x(a.length-1)+' 115Z"/><polyline fill="none" stroke="#111827" stroke-width="3" points="'+vals.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'+vals.map((v,j)=>'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4" fill="#111827"/><text x="'+x(j)+'" y="'+(y(v)-11)+'" fill="#111827" text-anchor="middle" font-size="11">'+fmt(v)+'</text><text x="'+x(j)+'" y="136" fill="#111827" text-anchor="middle" font-size="12">'+date(a[j].time).slice(0,5)+'</text>').join('')+'</svg></div><p class="swipeHint">Nach links wischen löscht die gesamte Einheit mit allen Übungen.</p>'+logs.map(l=>'<div class="swipeBox"><span aria-hidden="true">Löschen</span><div class="entry" data-log="'+l.index+'"><div class="row"><b>'+date(l.time)+'</b><b>'+fmt(value(l.rows))+unit+'</b></div><small>'+l.rows.map(describe).join(' · ')+'</small></div></div>').join('')
+return picker+'<div class="trend" aria-live="polite"><small style="color:var(--ink)">'+title+'</small><b>'+fmt(last)+unit+'</b><small>'+(a.length>1?(delta>0?'+':'')+fmt(delta)+unit+' zum vorherigen Trainingstag':'Erster Trainingstag')+'</small><svg viewBox="0 0 300 145" width="100%"><path fill="#9CA3AF" opacity=".18" d="M24 115 '+vals.map((v,j)=>'L'+x(j)+' '+y(v)).join(' ')+' L'+x(a.length-1)+' 115Z"/><polyline fill="none" stroke="#111827" stroke-width="3" points="'+vals.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'+vals.map((v,j)=>'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4" fill="#111827"/><text x="'+x(j)+'" y="'+(y(v)-11)+'" fill="#111827" text-anchor="middle" font-size="11">'+fmt(v)+'</text><text x="'+x(j)+'" y="136" fill="#111827" text-anchor="middle" font-size="12">'+date(a[j].time).slice(0,5)+'</text>').join('')+'</svg></div><p class="swipeHint">Mehrere Einheiten am selben Tag? Zum Anzeigen antippen. Nach links wischen löscht eine ganze Einheit mit allen Übungen.</p>'+logs.map(day=>dayHistory(day,value,unit)).join('')
 }
 function tick(){
 if(get("time"))get("time").textContent=clock(d.start?Math.floor(((held?.at??Date.now())-d.start)/1000):0);let box=get('pause');if(!box)return
