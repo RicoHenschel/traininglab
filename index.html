@@ -215,7 +215,7 @@ body:has(#minipad:not([hidden])){overflow:hidden}
 const root=document.getElementById('tlmini'),find=q=>root.querySelector(q),area=find('.surface'),key='traininglab.simple.1'
 const initial=()=>({names:['Bankdrücken','Kniebeuge','Rudern','Schulterdrücken','Curls'],x:0,m:0,prefs:{},logs:[],sets:[],end:0,span:0})
 let screen='opening'
-let d=initial(),tab=2,notice='',demo=false
+let d=initial(),tab=0,notice='',demo=false
 if(!demo){try{d=JSON.parse(localStorage.getItem(key))||d}catch{find('.alert').textContent='Speicherung nicht verfügbar.'}}
 else find('#tlmode').textContent='Vorschau'
 function save(){if(!demo)try{localStorage.setItem(key,JSON.stringify(d))}catch{find('.alert').textContent='Speicherung blockiert. Daten bleiben nur bis zum Schließen.'}}
@@ -244,8 +244,7 @@ d.run={...copyPlan(w),pos:0,offset:0,waiting:false}
 screen='session';d.planning=false;tab=0;beginExercise()
 }
 function libraryAction(a){
-if(a==='workoutHome'){screen='opening';tab=2;d.planning=false;editing=false}
-else if(a==='library'){screen='library';tab=2;d.planning=false;editing=false}
+if(a==='workoutHome'||a==='library'){screen='library';tab=2;d.planning=false;editing=false}
 else if(a==='resumeDraft'){d.planning=true}
 else if(a.startsWith('startSaved')){launchWorkout(d.workouts[+a.slice(10)]);return true}
 else if(a.startsWith('deletePlan')){
@@ -499,13 +498,13 @@ return '<div class="startChoices"><h2>Was möchtest du machen?</h2>'+entries.map
 }
 function draw(){
 root.querySelectorAll('nav button').forEach((b,j)=>b.setAttribute('aria-pressed',String([0,2,1][j]===tab)))
-root.dataset.opening=String(tab===2&&screen==='opening')
-if(tab===2&&screen==='opening'){
+root.dataset.opening=String(tab===0&&screen==='opening')
+if(tab===0&&screen==='opening'){
 area.innerHTML=btn('startMenu','<svg aria-hidden="true" viewBox="0 0 48 48" fill="currentColor"><path d="M13 8Q13 3 18 6L42 21Q46 24 42 27L18 42Q13 45 13 40Z"/></svg><span>Training <br>'+(d.run||d.sets.length?'fortsetzen':'starten')+'</span>','startCircle')
 return
 }
 
-if(tab===2&&screen==='menu'){area.innerHTML=startMenu();return}
+if(tab===0&&screen==='menu'){area.innerHTML=startMenu();return}
 if(tab===2){if(d.planning&&d.draft)planPage();else library();return}
 let run=!tab&&d.run
 if(run){let r=run.items[run.pos];d.x=r.x;d.m=r.m;d.kind=r.kind||0}
@@ -720,7 +719,7 @@ let b=e.target.closest('button[data-a]');if(!b)return
 let a=b.dataset.a
 if(a==='startMenu'||a==='backHome'||a==='freestyle'){
 screen=a==='backHome'?'opening':a==='freestyle'||d.run||d.sets.length?'session':'menu'
-tab=screen==='session'?0:2
+tab=0
 draw();return
 }
 if(a==='planFromHome'){screen='library';a=d.draft&&d.draft.id==null?'resumeDraft':'choose'}
@@ -745,7 +744,7 @@ if(!['skip','plus','minus','undo'].includes(a))touchOn=false
 if(planAction(a))return
 if(a.startsWith('pick'))d.x=+a.slice(4)
 if(a==='new'){area.innerHTML='<h2>Neue Übung</h2><form id="mininew"><label>Name<input id="mininame" maxlength="60" required placeholder="z. B. Klimmzüge"></label><button class="primary">Übung hinzufügen</button></form>'+btn('cancel','Zurück','flat');get('name').focus();return}
-if(a==='train'){screen='session';if(tab&&!d.run&&!d.sets.length){d.m=0;d.x=0;d.kind=d.types[0]||0}tab=0}
+if(a==='train'){screen=d.run||d.sets.length?'session':'opening';if(tab&&!d.run&&!d.sets.length){d.m=0;d.x=0;d.kind=d.types[0]||0}tab=0}
 if(a==='stats'){tab=1;editing=false}
 if(a.startsWith('mode')){d.m=+a.slice(-1);editing=!!d.m&&!tab}
 if(a==='edit'||a.startsWith('pick'))editing=true
@@ -753,7 +752,7 @@ if(a==='undo'){editing=false;if(d.run)d.run.waiting=false}
 if(a==='skip')d.end=0
 if(a==='minus'||a==='plus'){let v=a==='plus'?15:-15;d.end+=v*1000;d.span=Math.max(1,d.span+v)}
 if(a==='undo'){let r=d.sets.at(-1);d.x=r.x;d.m=r.m;d.kind=r.kind||0;r.reps.pop();if(!r.reps.length)d.sets.pop();else {r.partial=true;if(r.plan)pref().seq=r.plan; }d.end=0}
-if(a==='finish'){screen='menu';delete d.run;editing=false;if(d.sets.length)d.logs.unshift({time:Date.now(),rows:d.sets});tab=d.sets.length?1:0;d.sets=[];delete d.start;d.end=0}
+if(a==='finish'){screen='opening';delete d.run;editing=false;if(d.sets.length)d.logs.unshift({time:Date.now(),rows:d.sets});tab=d.sets.length?1:0;d.sets=[];delete d.start;d.end=0}
 save();draw()
 }
 if(globalThis.Tweak){let props={accent:'#059669'},t=new Tweak({container:root,onChange:()=>root.style.setProperty('--accent',props.accent)});t.addColorPicker(props,'accent',{label:'Akzentfarbe'})}
