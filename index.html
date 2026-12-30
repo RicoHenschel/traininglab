@@ -183,10 +183,21 @@ body:has(#minipad:not([hidden])){overflow:hidden}
 #tlmini .dayGroup summary{display:block;text-align:left;padding:13px 0}
 #tlmini .dayGroup summary>span{font-size:13px;font-weight:400}
 #tlmini .dayGroup .entry{padding-left:12px}
+#tlmini .savedSet{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:white;border-radius:0;border-bottom:1px solid var(--line);padding:10px 4px}
+#tlmini .savedSet span{flex:1;font-weight:400;min-width:0}
+#tlmini .savedSet svg{color:var(--accent);flex:none}
+#tlmini .swipeBox .entry{min-height:48px}
+#tlmini #setDialog{width:min(390px,94vw);max-height:88dvh;border:0;padding:20px;border-radius:20px;color:var(--ink);background:white;overscroll-behavior:contain}
+#tlmini #setDialog::backdrop{background:#11182766}
+#tlmini #setDialog form{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+#tlmini #setDialog p{margin:0;overflow-wrap:anywhere}
+#tlmini #setDialog .danger{color:#b42318;background:transparent}
+#tlmini #setDialog .erase{color:white;background:#b42318}
+#tlmini #setDialog .stages{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 </style>
 <header class="row"><span><svg width="32" height="23" viewBox="0 0 44 32"><path fill="#059669" d="M6 3H30L26 10H19L11 29H3L11 10H2ZM32 3H40L32 22H44L40 29H21Z"/></svg> TRAINING LAB</span><small class="badge" id="tlmode">Lokal</small></header>
 <nav><button data-a="train"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="M2 9V15M5 6V18M5 12H19M19 6V18M22 9V15"/></svg>Training</button><button data-a="library"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="17" rx="3"/><path d="M8 9h8M8 13h8M8 17h5M9 2h6"/></svg>Workouts</button><button data-a="stats"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18L9 11L13 14L22 5M15 5H22V12"/></svg>Fortschritt</button></nav>
-<div class="surface"></div><div id="minirestore" hidden><span role="status"></span><button type="button">Rückgängig</button></div><small class="alert" role="status"></small>
+<div class="surface"></div><dialog id="setDialog" aria-labelledby="editTitle"></dialog><div id="minirestore" hidden><span role="status"></span><button type="button">Rückgängig</button></div><small class="alert" role="status"></small>
 
 <script>
 (()=>{
@@ -517,15 +528,20 @@ function removeTraining(index){
 if(tab!==1||!d.logs[index])return
 const [session]=d.logs.splice(index,1)
 removed.push({session,index})
+afterRemoval() 
+}
+function afterRemoval(){
 save();draw()
-toast.querySelector('span').textContent=removed.length===1?'Einheit vom '+date(session.time)+' gelöscht':removed.length+' Einheiten gelöscht'
+const last=removed.at(-1)
+toast.querySelector('span').textContent=removed.length===1?(last.row?'Satz gelöscht':'Einheit vom '+date(last.session.time)+' gelöscht'):removed.length+' Löschungen'
 toast.hidden=false
 clearTimeout(restoreTimer);restoreTimer=setTimeout(clearRemoved,10000)
 }
 toast.querySelector('button').onclick=()=>{
 while(removed.length){
-const {index,session}=removed.pop()
-d.logs.splice(index,0,session)
+const {index,session,row}=removed.pop()
+if(row)session.rows.splice(index,0,row)
+else d.logs.splice(index,0,session)
 }
 clearRemoved();save();if(tab===1)draw()
 }
@@ -561,14 +577,56 @@ cancelSwipe()
 if(g.active&&g.el.isConnected&&dx>=Math.max(92,g.width*.35)&&dx>Math.abs(g.y-e.clientY)*1.5)removeTraining(+g.el.dataset.log)
 })
 for(const type of ['pointercancel','lostpointercapture'])area.addEventListener(type,e=>{if(gesture?.id===e.pointerId)cancelSwipe()})
+function savedSetButton(session,row,n){
+const pos=d.logs[session.index].rows.indexOf(row)
+return '<button type="button" class="savedSet" data-a="changeSet'+session.index+'-'+pos+'" aria-haspopup="dialog"><b>Satz '+(n+1)+'</b><span>'+esc(describe(row))+'</span><svg aria-label="Bearbeiten" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 16L16 4L20 8L8 20L3 21Z M14 6L18 10"/></svg></button>'
+}
+function changeSet(logIndex,index){
+const session=d.logs[logIndex],row=session?.rows[index]
+if(tab!==1||!row||!match(row))return
+const modal=find('#setDialog')
+const n=session.rows.filter(match).indexOf(row)+1
+const title=esc(d.names[row.x])+' · '+date(session.time)
+const position=()=>session.rows.indexOf(row)
+function finish(remove){
+const i=position()
+if(i<0||!d.logs.includes(session))return
+const opened=Array.from(area.querySelectorAll('.dayGroup[open]')).map(el=>el.dataset.day)
+modal.close()
+if(remove){
+session.rows.splice(i,1)
+removed.push({row,session,index:i})
+afterRemoval()
+}else{save();draw()}
+for(const el of area.querySelectorAll('.dayGroup'))el.open=opened.includes(el.dataset.day)
+}
+function render(confirming){
+modal.innerHTML='<form><h3 id="editTitle">Satz '+n+(confirming?' löschen?':' bearbeiten')+'</h3><p>'+title+'</p>'+
+(confirming?'<p>'+esc(describe(row))+'</p><p>Nur dieser Satz wird entfernt.</p><button class="erase">Satz löschen</button>':
+(row.kind===1?'':field(row.kind===2?'Zusatzgewicht (kg)':'Gewicht (kg)','historyKg',row.kg,0,2000,'any'))+
+'<div class="'+(row.m?'stages':'')+'">'+row.reps.map((v,j)=>field(row.m?'Stufe '+(j+1)+' · Wdh.':'Wiederholungen','historyRep'+j,v,1,1000)).join('')+'</div><button class="primary">Speichern</button><button type="button" class="danger">Satz löschen</button>')+
+'<button type="button" class="cancel">Abbrechen</button></form>'
+modal.querySelector('.cancel').onclick=()=>modal.close()
+if(!confirming)modal.querySelector('.danger').onclick=()=>render(true)
+modal.querySelector('form').onsubmit=e=>{
+e.preventDefault();e.stopPropagation()
+if(!confirming){
+row.kg=row.kind===1?0:+get('historyKg').value
+row.reps=row.reps.map((_,j)=>+get('historyRep'+j).value)
+}
+finish(confirming)
+}
+}
+render(false);modal.showModal()
+}
 function dayHistory(day,value,unit){
 const total='<div class="row"><b>'+date(day.time)+'</b><b>'+fmt(value(day.rows))+unit+'</b></div>'
 const combined=day.sessions.length>1
 const entries=day.sessions.map(session=>{
 const label=combined?'<b>'+new Date(session.time).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})+' Uhr</b>':total
-return '<div class="swipeBox"><span aria-hidden="true">Löschen</span><div class="entry" data-log="'+session.index+'">'+label+'<small>'+session.rows.map(describe).join(' · ')+'</small></div></div>'
+return '<div class="swipeBox"><span aria-hidden="true">Löschen</span><div class="entry" data-log="'+session.index+'">'+label+'</div></div>'+session.rows.map((row,n)=>savedSetButton(session,row,n)).join('')
 }).join('')
-return combined?'<details class="dayGroup"><summary>'+total+'<span>'+day.rows.length+' Sätze aus '+day.sessions.length+' Einheiten</span></summary>'+entries+'</details>':entries
+return combined?'<details class="dayGroup" data-day="'+day.time+'"><summary>'+total+'<span>'+day.rows.length+' Sätze aus '+day.sessions.length+' Einheiten</span></summary>'+entries+'</details>':entries
 }
 function stats(logs){
 const metric=d.kind===1?1:chosenMetric
@@ -578,7 +636,7 @@ const title=[d.kind===2?'Höchstes Zusatzgewicht pro Tag':'Höchstes Gewicht pro
 const picker=d.kind===1?'':'<div class="seg metrics" role="group" aria-label="Leistungskurve">'+[d.kind===2?'+ kg':'Gewicht','Wiederholungen','Volumen'].map((name,i)=>'<button data-a="metric'+i+'" aria-pressed="'+(metric===i)+'">'+name+'</button>').join('')+'</div>'
 if(!logs.length)return picker+'<p>Für diese Übung und Satzart gibt es noch keine abgeschlossene Einheit. Hake im Training einen vollständigen Satz ab und tippe auf „Beenden“. Dann erscheint hier dein Verlauf.</p>'
 let a=logs.slice(0,6).reverse(),vals=a.map(l=>value(l.rows)),peak=Math.max(1,...vals),last=vals.at(-1),delta=last-vals.at(-2),x=j=>24+252*j/Math.max(1,a.length-1),y=v=>111-78*v/peak
-return picker+'<div class="trend" aria-live="polite"><small style="color:var(--ink)">'+title+'</small><b>'+fmt(last)+unit+'</b><small>'+(a.length>1?(delta>0?'+':'')+fmt(delta)+unit+' zum vorherigen Trainingstag':'Erster Trainingstag')+'</small><svg viewBox="0 0 300 145" width="100%"><path fill="#9CA3AF" opacity=".18" d="M24 115 '+vals.map((v,j)=>'L'+x(j)+' '+y(v)).join(' ')+' L'+x(a.length-1)+' 115Z"/><polyline fill="none" stroke="#111827" stroke-width="3" points="'+vals.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'+vals.map((v,j)=>'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4" fill="#111827"/><text x="'+x(j)+'" y="'+(y(v)-11)+'" fill="#111827" text-anchor="middle" font-size="11">'+fmt(v)+'</text><text x="'+x(j)+'" y="136" fill="#111827" text-anchor="middle" font-size="12">'+date(a[j].time).slice(0,5)+'</text>').join('')+'</svg></div><p class="swipeHint">Mehrere Einheiten am selben Tag? Zum Anzeigen antippen. Nach links wischen löscht eine ganze Einheit mit allen Übungen.</p>'+logs.map(day=>dayHistory(day,value,unit)).join('')
+return picker+'<div class="trend" aria-live="polite"><small style="color:var(--ink)">'+title+'</small><b>'+fmt(last)+unit+'</b><small>'+(a.length>1?(delta>0?'+':'')+fmt(delta)+unit+' zum vorherigen Trainingstag':'Erster Trainingstag')+'</small><svg viewBox="0 0 300 145" width="100%"><path fill="#9CA3AF" opacity=".18" d="M24 115 '+vals.map((v,j)=>'L'+x(j)+' '+y(v)).join(' ')+' L'+x(a.length-1)+' 115Z"/><polyline fill="none" stroke="#111827" stroke-width="3" points="'+vals.map((v,j)=>x(j)+','+y(v)).join(' ')+'"/>'+vals.map((v,j)=>'<circle cx="'+x(j)+'" cy="'+y(v)+'" r="4" fill="#111827"/><text x="'+x(j)+'" y="'+(y(v)-11)+'" fill="#111827" text-anchor="middle" font-size="11">'+fmt(v)+'</text><text x="'+x(j)+'" y="136" fill="#111827" text-anchor="middle" font-size="12">'+date(a[j].time).slice(0,5)+'</text>').join('')+'</svg></div><p class="swipeHint">Satz antippen zum Bearbeiten oder Löschen. Ein Wisch nach links auf Datum oder Uhrzeit löscht die ganze Einheit.</p>'+logs.map(day=>dayHistory(day,value,unit)).join('')
 }
 function tick(){
 if(get("time"))get("time").textContent=clock(d.start?Math.floor(((held?.at??Date.now())-d.start)/1000):0);let box=get('pause');if(!box)return
@@ -633,6 +691,7 @@ root.addEventListener('click',e=>{if(Date.now()<blockedUntil){e.preventDefault()
 root.onclick=e=>{
 let b=e.target.closest('button[data-a]');if(!b)return
 let a=b.dataset.a
+if(a.startsWith('changeSet')){changeSet(...a.slice(9).split('-').map(Number));return}
 if(a==='hit'){
 if(!touchOn||get('pad')?.hidden!==false||Date.now()<armedAt||d.end>Date.now()||held||d.run?.waiting)return
 get('set').requestSubmit();return
